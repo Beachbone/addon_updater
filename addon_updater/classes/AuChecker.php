@@ -257,6 +257,19 @@ class AuChecker
             if ($out['latest'] === '') {
                 $out['error'] = 'AOR shows no version';
             }
+            // an update is only possible with a ZIP on the item page (some only offer a manual)
+            if ($out['latest'] !== '' && self::compare($out['latest'], $mod['version']) === 'update') {
+                $page  = AuHttp::get(self::itemUrl($item), 2097152);
+                if ($page['error'] === '') {
+                    $noZip = (array) AuDb::meta('aor_nozip', array());
+                    if (preg_match('~href="[^"]*download\.php\?[^"]*"[^>]*>\s*Download\s+[A-Za-z0-9_.\-]+\.zip~i', $page['body'])) {
+                        unset($noZip[(string) $item]);
+                    } else {
+                        $noZip[(string) $item] = time();
+                    }
+                    AuDb::setMeta('aor_nozip', $noZip);
+                }
+            }
         }
         return $out;
     }

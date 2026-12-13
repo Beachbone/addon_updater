@@ -51,7 +51,9 @@ function au_backend_notice()
     $toolUrl = (defined('ADMIN_URL') ? ADMIN_URL : WB_URL . '/admin') . '/admintools/tool.php?tool=addon_updater';
     $js      = '';
 
-    if ($count > 0) {
+    // not on the updater's own page: it shows the same information in full
+    $onTool = isset($_GET['tool']) && $_GET['tool'] === 'addon_updater';
+    if ($count > 0 && !$onTool) {
         // One notice only: a compact badge (same on 1.6 and 1.7). On narrow
         // screens just the icon with the number. The close button hides it for
         // this browser session — until the number of updates changes.

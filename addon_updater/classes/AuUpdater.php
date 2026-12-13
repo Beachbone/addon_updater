@@ -62,6 +62,12 @@ class AuUpdater
         if (empty($row['source']) || $row['source'] === 'none') {
             return 'UPD_NO_SOURCE';
         }
+        if ($row['source'] === 'aor') {
+            $noZip = (array) AuDb::meta('aor_nozip', array());
+            if (isset($noZip[(string) (int) $row['source_ref']])) {
+                return 'UPD_NO_ZIP';
+            }
+        }
         if ($row['source'] === 'custom') {
             $url = (string) $row['source_ref'];
             if (!preg_match('~\.zip(\?.*)?$~i', $url) && !preg_match('~^https://github\.com/[^/]+/[^/]+/?$~i', $url)
@@ -383,6 +389,103 @@ class AuUpdater
                 @opcache_invalidate($f->getPathname(), true);
             }
         }
+    }
+
+    // ── restore ──────────────────────────────────────────────────────────
+
+    /**
+     * Backups of installed modules, newest first.
+     * @return array of [file (basename), dir, version, time, size]
+     */
+    public static function listBackups(array $installed)
+    {
+        $list = array();
+        foreach (glob(self::backupDir() . '/*.zip') ?: array() as $f) {
+            if (!preg_match('~^[A-Za-z0-9._-]+-\d{8}-\d{6}-[0-9a-f]{6}\.zip$~', basename($f))) {
+                continue;
+            }
+            $info = AuInfo::fromZip($f);
+            if (empty($info['module_directory']) || !isset($installed[$info['module_directory']])) {
+                continue;
+            }
+            $list[] = array(
+                'file'    => basename($f),
+                'dir'     => $info['module_directory'],
+                'version' => isset($info['module_version']) ? (string) $info['module_version'] : '?',
+                'time'    => filemtime($f),
+                'size'    => filesize($f),
+            );
+        }
+        usort($list, function ($a, $b) { return $b['time'] - $a['time']; });
+        return $list;
+    }
+
+    /**
+     * Put a backup back in place of the module folder. The current state is
+     * backed up first; upgrade.php is not run (going back, not forward).
+     * @return array ['dir', 'version', 'backup' => file of the state before] or ['error' => text]
+     */
+    public static function restore($file, array $installed)
+    {
+        $file = basename((string) $file);
+        $path = self::backupDir() . '/' . $file;
+        if (!preg_match('~^[A-Za-z0-9._-]+-\d{8}-\d{6}-[0-9a-f]{6}\.zip$~', $file) || !is_file($path)) {
+            return array('error' => 'backup not found');
+        }
+        $info = AuInfo::fromZip($path);
+        $dir  = isset($info['module_directory']) ? (string) $info['module_directory'] : '';
+        if ($dir === '' || !isset($installed[$dir]) || !preg_match('~^[A-Za-z0-9_-]+$~', $dir)) {
+            return array('error' => 'backup belongs to no installed module');
+        }
+        // work on a copy: the new backup below may remove the oldest one
+        $work = self::workDir() . '/restore_' . bin2hex(random_bytes(4));
+        if (!@mkdir($work . '/stage', 0755, true) || !@copy($path, $work . '/src.zip')
+            || !self::extractTo($work . '/src.zip', $work . '/stage') || !is_file($work . '/stage/info.php')) {
+            self::rmTree($work);
+            return array('error' => 'cannot read backup');
+        }
+        $before = self::backup($dir, $installed[$dir]['version']);
+        if (isset($before['error'])) {
+            self::rmTree($work);
+            return $before;
+        }
+        // swap folders: current one aside, backup in, old one away
+        $target = WB_PATH . '/modules/' . $dir;
+        $aside  = $work . '/previous';
+        if (!@rename($target, $aside)) {
+            self::rmTree($work);
+            return array('error' => 'module folder cannot be moved (permissions)');
+        }
+        if (!@rename($work . '/stage', $target)) {
+            @rename($aside, $target);
+            self::rmTree($work);
+            return array('error' => 'backup cannot be put in place (permissions)');
+        }
+        if (function_exists('change_mode')) {
+            $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS));
+            foreach ($it as $f) {
+                @change_mode($f->getPathname());
+            }
+        }
+        self::invalidateOpcache($target);
+        if (function_exists('upgrade_module')) {
+            upgrade_module($target, false);   // version etc. in the addons table from the restored info.php
+        }
+        self::rmTree($work);
+        return array('dir' => $dir, 'version' => isset($info['module_version']) ? $info['module_version'] : '?', 'backup' => $before['file']);
+    }
+
+    private static function rmTree($dir)
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($it as $f) {
+            $f->isDir() && !$f->isLink() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
+        }
+        @rmdir($dir);
     }
 
     // ── install: WBCE 1.7 ────────────────────────────────────────────────

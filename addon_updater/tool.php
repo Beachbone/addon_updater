@@ -92,6 +92,23 @@ if ($action !== '') {
                 $messages[] = sprintf($txt['MSG_SOURCE_SAVED'], $dir);
                 break;
 
+            case 'restore':
+                if ((int) AuDb::meta('updating', 0) > time() - 600) {
+                    $errors[] = $txt['ERR_BUSY'];
+                    break;
+                }
+                AuDb::setMeta('updating', time());
+                $res = AuUpdater::restore(isset($_POST['backup']) ? (string) $_POST['backup'] : '', AuDb::installedModules());
+                AuDb::setMeta('updating', 0);
+                if (isset($res['error'])) {
+                    $errors[] = sprintf($txt['ERR_RESTORE'], $res['error']);
+                    break;
+                }
+                $messages[] = sprintf($txt['MSG_RESTORED'], $res['dir'], $res['version']);
+                $messages[] = sprintf($txt['MSG_BACKUP'], substr($res['backup'], strlen(WB_PATH) + 1));
+                $checker->runOne($res['dir']);
+                break;
+
             case 'update':
             case 'update_all':
                 // Runs in global scope on purpose: the module's upgrade.php
@@ -243,6 +260,7 @@ foreach ($installed as $dir => $mod) {
     $st = isset($rows[$dir]) ? $rows[$dir]['status'] : 'unknown';
     $counts[isset($counts[$st]) ? $st : 'unknown']++;
 }
+$backups = $isAdmin ? AuUpdater::listBackups($installed) : array();
 // what "update all" would do: modules with an update and a download source
 $updatable = array();
 $anyCore   = false;
@@ -323,7 +341,7 @@ if ($lastCheck === 0): ?>
     <div class="cp-card-head"><h2 class="au-card-title"><i class="fa fa-cubes" aria-hidden="true"></i> <?= au_h($txt['CARD_MODULES']) ?></h2></div>
     <div class="cp-card-body">
         <p class="au-sum au-pad">
-            <span class="cp-badge cp-badge--stop"><?= (int) $counts['update'] ?> <?= au_h($txt['SUM_update']) ?></span>
+            <span class="cp-badge cp-badge--stop"><?= (int) $counts['update'] ?> <?= au_h($txt[$counts['update'] === 1 ? 'SUM_update_one' : 'SUM_update']) ?></span>
             <span class="cp-badge cp-badge--live"><?= (int) $counts['current'] ?> <?= au_h($txt['SUM_current']) ?></span>
             <span class="cp-badge cp-badge--draft"><?= (int) $counts['newer'] ?> <?= au_h($txt['SUM_newer']) ?></span>
             <span class="cp-badge cp-badge--muted"><?= (int) $counts['unknown'] ?> <?= au_h($txt['SUM_unknown']) ?></span>
@@ -434,6 +452,52 @@ foreach ($installed as $dir => $mod):
     </div>
 </div>
 </form>
+<?php endif ?>
+
+<?php if ($backups):
+    $names = array();
+    foreach ($installed as $dir => $mod) {
+        $names[$dir] = $mod['name'];
+    }
+?>
+<div class="cp-card" id="au-backups">
+    <div class="cp-card-head"><h2 class="au-card-title"><i class="fa fa-history" aria-hidden="true"></i> <?= au_h($txt['CARD_BACKUPS']) ?></h2></div>
+    <div class="cp-card-body">
+        <p class="au-pad au-note"><?= au_h($txt['BACKUPS_NOTE']) ?></p>
+        <div class="au-table-wrap">
+        <table class="cp-table">
+            <caption class="au-sr-only"><?= au_h($txt['CARD_BACKUPS']) ?></caption>
+            <thead><tr>
+                <th scope="col"><?= au_h($txt['COL_MODULE']) ?></th>
+                <th scope="col"><?= au_h($txt['COL_VERSION']) ?></th>
+                <th scope="col" class="sm-hide"><?= au_h($txt['COL_DATE']) ?></th>
+                <th scope="col"><span class="au-sr-only"><?= au_h($txt['COL_ACTIONS']) ?></span></th>
+            </tr></thead>
+            <tbody>
+<?php foreach ($backups as $bk):
+    $bName   = isset($names[$bk['dir']]) ? $names[$bk['dir']] : $bk['dir'];
+    $confirm = sprintf($txt['CONFIRM_RESTORE'], $bName, $bk['version'], $installed[$bk['dir']]['version'])
+             . "\n\n" . $txt['CONFIRM_RESTORE_NOTE'];
+?>
+            <tr>
+                <td><strong><?= au_h($bName) ?></strong><div class="au-dir"><?= au_h($bk['dir']) ?></div>
+                    <div class="au-small-only"><?= au_h($fmtTime($bk['time'])) ?></div></td>
+                <td class="au-ver"><?= au_h($bk['version']) ?></td>
+                <td class="sm-hide au-ver"><?= au_h($fmtTime($bk['time'])) ?></td>
+                <td>
+                    <form method="post" action="<?= au_h($toolUrl) ?>" class="au-inline" data-confirm="<?= au_h($confirm) ?>"><?= $ftan ?>
+                        <input type="hidden" name="action" value="restore">
+                        <input type="hidden" name="backup" value="<?= au_h($bk['file']) ?>">
+                        <button type="submit" class="button toggler"><i class="fa fa-undo" aria-hidden="true"></i> <?= au_h($txt['BTN_RESTORE']) ?><span class="au-sr-only"> <?= au_h($bName . ' ' . $bk['version']) ?></span></button>
+                    </form>
+                </td>
+            </tr>
+<?php endforeach ?>
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
 <?php endif ?>
 
 <p class="au-foot-note"><?= au_h($txt['NOTE']) ?></p>
