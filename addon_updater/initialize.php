@@ -13,7 +13,11 @@
  */
 defined('WB_PATH') or die('No direct access');
 
-call_user_func(function () {
+// A named function keeps the variables out of the global scope (no
+// call_user_func() with a closure: CodeVet in WBCE 1.7 flags dynamic calls).
+if (!function_exists('au_backend_notice')) {
+function au_backend_notice()
+{
     if (PHP_SAPI === 'cli' || defined('FRONTEND_CONTEXT') || defined('WB_FRONTEND')) {
         return;
     }
@@ -81,4 +85,6 @@ call_user_func(function () {
     if ($js !== '') {
         I::insertJsCode('document.addEventListener("DOMContentLoaded",function(){' . $js . '});', 'BODY BTM-', 'addon_updater_js');
     }
-});
+}
+}
+au_backend_notice();
