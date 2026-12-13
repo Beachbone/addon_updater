@@ -13,7 +13,7 @@
 $module_directory   = 'addon_updater';
 $module_name        = 'Addon Updater';
 $module_function    = 'tool,initialize';
-$module_version     = '0.2.0';
+$module_version     = '0.2.1';
 $module_status      = 'beta';
 $module_platform    = '1.6.0';
 $module_author      = 'Beach';
@@ -24,6 +24,10 @@ $module_description = 'Shows which installed modules have a newer version (core 
 
 /**
  * Version history
+ *
+ * 0.2.1 - one notice only: compact badge (dot on phones, can be hidden for the
+ *         session), no toast; confirm text line breaks; plural in the
+ *         summary; table as cards on narrow screens
  *
  * 0.2.0 - update button: download, backup, install (WBCE 1.7 via AddonService,
  *         WBCE 1.6 like admin/modules/install.php)

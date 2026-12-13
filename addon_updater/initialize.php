@@ -48,26 +48,29 @@ call_user_func(function () {
     $js      = '';
 
     if ($count > 0) {
+        // One notice only: a compact badge (same on 1.6 and 1.7). On narrow
+        // screens just a round dot with the number. "×" hides it for this
+        // browser session — until the number of updates changes.
         I::insertCssCode(
-            '#au-badge{position:fixed;right:14px;bottom:14px;z-index:9999;display:inline-flex;align-items:center;gap:6px;'
-            . 'background:#b3261e;color:#fff!important;padding:7px 14px;border-radius:18px;font:600 13px/1.2 sans-serif;'
-            . 'text-decoration:none!important;box-shadow:0 2px 8px rgba(0,0,0,.25)}#au-badge:hover{background:#8c1d18}',
+            '#au-badge{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;align-items:stretch;'
+            . 'background:#b3261e;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);font:600 13px/1.2 sans-serif}'
+            . '#au-badge a{color:#fff!important;text-decoration:none!important;padding:6px 4px 6px 12px;display:flex;align-items:center;gap:5px}'
+            . '#au-badge button{background:none;border:0;color:#fff;opacity:.75;cursor:pointer;font:inherit;padding:0 10px 0 6px}'
+            . '#au-badge button:hover{opacity:1}#au-badge:hover{background:#8c1d18}'
+            . '@media (max-width:600px){#au-badge .au-t{display:none}#au-badge a{padding:7px 2px 7px 11px}#au-badge button{padding:0 9px 0 4px}}',
             'HEAD BTM-', 'addon_updater_css'
         );
         $label = sprintf($count === 1 ? $txt['BADGE_ONE'] : $txt['BADGE_MANY'], $count);
-        $js .= 'var a=document.createElement("a");a.id="au-badge";a.href=' . json_encode($toolUrl)
-            . ';a.textContent=' . json_encode('⬆ ' . $label) . ';document.body.appendChild(a);';
-
-        // WBCE 1.7: additionally a toast, once per session and count
-        if (class_exists('Alerts') && method_exists('Alerts', 'sessionToast')
-            && (!isset($_SESSION['addon_updater_toast']) || $_SESSION['addon_updater_toast'] !== $count)) {
-            $_SESSION['addon_updater_toast'] = $count;
-            try {
-                (new Alerts())->sessionToast($label, 'warning', 8000);
-            } catch (Throwable $e) {
-                // notification only — never break the backend for it
-            }
-        }
+        $js .= '(function(){var k="au_badge_hidden",c=' . json_encode((string) $count) . ';'
+            . 'try{if(sessionStorage.getItem(k)===c)return;}catch(e){}'
+            . 'var d=document.createElement("div");d.id="au-badge";'
+            . 'var a=document.createElement("a");a.href=' . json_encode($toolUrl) . ';a.title=' . json_encode($label) . ';'
+            . 'var n=document.createElement("span");n.textContent=' . json_encode('⬆ ' . $count) . ';'
+            . 'var t=document.createElement("span");t.className="au-t";t.textContent=' . json_encode(trim(preg_replace('~^\d+~', '', $label))) . ';'
+            . 'a.appendChild(n);a.appendChild(t);'
+            . 'var b=document.createElement("button");b.type="button";b.textContent="×";b.title=' . json_encode($txt['BADGE_HIDE']) . ';'
+            . 'b.onclick=function(){try{sessionStorage.setItem(k,c);}catch(e){}d.remove();};'
+            . 'd.appendChild(a);d.appendChild(b);document.body.appendChild(d);})();';
     }
 
     if (au_check_due()) {

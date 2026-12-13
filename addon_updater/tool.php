@@ -237,6 +237,18 @@ table.au-table tr.st-update td{background:#fdecea}
 .au-note{font-size:12px;color:#666;margin-top:14px;line-height:1.5}
 .au-upd{margin-top:6px}.au-upd button{font-weight:600}
 .au-hint{font-size:11px;color:#757575;margin-top:4px;max-width:180px}
+.au-scroll{overflow-x:auto}
+@media (max-width:700px){
+ table.au-table thead{display:none}
+ table.au-table,table.au-table tbody,table.au-table tr,table.au-table td{display:block;width:auto}
+ table.au-table tr{border:1px solid #e0e0e0;border-radius:6px;margin:0 0 10px;padding:6px 10px}
+ table.au-table td{border:0;padding:3px 0}
+ table.au-table td[data-label]{display:flex;gap:10px;align-items:flex-start}
+ table.au-table td[data-label]::before{content:attr(data-label);flex:0 0 92px;color:#757575;font-size:12px;padding-top:2px}
+ table.au-table td.au-c-mod{font-weight:600;padding-bottom:6px}
+ .au-upd{margin-top:0;margin-left:6px;display:inline-block}
+ .au-url{flex-wrap:wrap}
+}
 .au-out{margin:0 0 10px}.au-out pre{white-space:pre-wrap;max-height:240px;overflow:auto;background:#f5f5f5;padding:8px;font-size:12px}
 </style>
 <div class="au-wrap">
@@ -261,18 +273,18 @@ table.au-table tr.st-update td{background:#fdecea}
 </div>
 
 <div class="au-sum">
-    <span class="au-pill update"><?= (int) $counts['update'] ?> <?= au_h($txt['ST_update']) ?></span>
-    <span class="au-pill current"><?= (int) $counts['current'] ?> <?= au_h($txt['ST_current']) ?></span>
-    <span class="au-pill newer"><?= (int) $counts['newer'] ?> <?= au_h($txt['ST_newer']) ?></span>
-    <span class="au-pill"><?= (int) $counts['unknown'] ?> <?= au_h($txt['ST_unknown']) ?></span>
-    <?php if ($counts['error']): ?><span class="au-pill error"><?= (int) $counts['error'] ?> <?= au_h($txt['ST_error']) ?></span><?php endif ?>
+    <span class="au-pill update"><?= (int) $counts['update'] ?> <?= au_h($txt['SUM_update']) ?></span>
+    <span class="au-pill current"><?= (int) $counts['current'] ?> <?= au_h($txt['SUM_current']) ?></span>
+    <span class="au-pill newer"><?= (int) $counts['newer'] ?> <?= au_h($txt['SUM_newer']) ?></span>
+    <span class="au-pill"><?= (int) $counts['unknown'] ?> <?= au_h($txt['SUM_unknown']) ?></span>
+    <?php if ($counts['error']): ?><span class="au-pill error"><?= (int) $counts['error'] ?> <?= au_h($txt['SUM_error']) ?></span><?php endif ?>
 </div>
 
 <?php if ($lastCheck === 0): ?>
 <div class="au-msg"><?= au_h($txt['FIRST_RUN']) ?></div>
 <?php endif ?>
 
-<table class="au-table" id="au-table">
+<div class="au-scroll"><table class="au-table" id="au-table">
 <thead><tr>
     <th><?= au_h($txt['COL_MODULE']) ?></th>
     <th><?= au_h($txt['COL_INSTALLED']) ?></th>
@@ -288,14 +300,15 @@ table.au-table tr.st-update td{background:#fdecea}
     $info   = isset($r['info_url']) ? (string) $r['info_url'] : '';
 ?>
 <tr class="st-<?= au_h($status) ?>">
-    <td><?= au_h($mod['name']) ?><br><span class="au-dir"><?= au_h($dir) ?></span></td>
-    <td><?= au_h($mod['version']) ?></td>
-    <td><?= au_h(isset($r['latest']) && $r['latest'] !== '' ? $r['latest'] : '–') ?></td>
-    <td><span class="au-pill <?= au_h($status) ?>"><?= au_h(isset($txt['ST_' . $status]) ? $txt['ST_' . $status] : $status) ?></span>
+    <td class="au-c-mod"><?= au_h($mod['name']) ?><br><span class="au-dir"><?= au_h($dir) ?></span></td>
+    <td data-label="<?= au_h($txt['COL_INSTALLED']) ?>"><?= au_h($mod['version']) ?></td>
+    <td data-label="<?= au_h($txt['COL_LATEST']) ?>"><?= au_h(isset($r['latest']) && $r['latest'] !== '' ? $r['latest'] : '–') ?></td>
+    <td data-label="<?= au_h($txt['COL_STATUS']) ?>"><span class="au-pill <?= au_h($status) ?>"><?= au_h(isset($txt['ST_' . $status]) ? $txt['ST_' . $status] : $status) ?></span>
     <?php if ($status === 'update' && $isAdmin):
         $why = AuUpdater::blockedReason($r);
         if ($why === ''):
             $confirm = sprintf($txt['CONFIRM_UPDATE'], $mod['name'], $mod['version'], $r['latest'])
+                     . "\n\n" . $txt['CONFIRM_BACKUP']
                      . (($source === 'core' && $isWbce17) ? "\n\n" . $txt['CONFIRM_CORE_DEV'] : '');
     ?>
         <form method="post" action="<?= au_h($toolUrl) ?>" class="au-upd" onsubmit="return confirm(<?= au_h(json_encode($confirm)) ?>);"><?= $ftan ?>
@@ -308,7 +321,7 @@ table.au-table tr.st-update td{background:#fdecea}
         <?php endif ?>
     <?php endif ?>
     </td>
-    <td class="au-src">
+    <td class="au-src" data-label="<?= au_h($txt['COL_SOURCE']) ?>"><div>
         <?= au_h(isset($txt['SRC_' . $source]) ? $txt['SRC_' . $source] : $source) ?>
         <?php if ($info !== '' && preg_match('~^https://~', $info)): ?>
             · <a href="<?= au_h($info) ?>" target="_blank" rel="noopener noreferrer"><?= au_h($txt['LINK_DETAILS']) ?></a>
@@ -323,11 +336,11 @@ table.au-table tr.st-update td{background:#fdecea}
             <button type="submit" class="button"><?= au_h($txt['BTN_SAVE']) ?></button>
         </form>
         <?php endif ?>
-    </td>
+    </div></td>
 </tr>
 <?php endforeach ?>
 </tbody>
-</table>
+</table></div>
 
 <div class="au-note"><?= au_h($txt['NOTE']) ?></div>
 </div>
