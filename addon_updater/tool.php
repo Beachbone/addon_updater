@@ -215,12 +215,14 @@ if ($action !== '') {
                     @unlink($au_prep['package']);
 
                     $txt = au_lang();   // in case upgrade.php used the same names
+                    // green only for a success; after a failure the backup path belongs to the error
                     if ($au_ok) {
                         $au_done++;
                         $messages[] = sprintf($txt['MSG_UPDATED'], $au_dir, $au_from, $au_prep['to']);
-                    }
-                    if ($au_backupRel !== '') {
                         $messages[] = sprintf($txt['MSG_BACKUP'], $au_backupRel);
+                    } else {
+                        $errors[] = sprintf($txt['ERR_NOT_UPDATED'], $au_dir)
+                                  . ($au_backupRel !== '' ? ' ' . sprintf($txt['MSG_BACKUP'], $au_backupRel) : '');
                     }
                     $au_checker = new AuChecker();
                     $au_checker->runOne($au_dir);
@@ -231,7 +233,11 @@ if ($action !== '') {
                 }
                 AuDb::setMeta('updating', 0);
                 if ($au_all && count($au_list) > 1) {
-                    array_unshift($messages, sprintf($txt['MSG_UPDATED_ALL'], $au_done, count($au_list)));
+                    if ($au_done === count($au_list)) {
+                        array_unshift($messages, sprintf($txt['MSG_UPDATED_ALL'], $au_done, count($au_list)));
+                    } else {
+                        array_unshift($errors, sprintf($txt['MSG_UPDATED_ALL'], $au_done, count($au_list)));
+                    }
                 }
                 $updateOutput = implode("\n\n", $au_outputs);
                 break;

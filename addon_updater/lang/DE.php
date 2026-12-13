@@ -76,4 +76,5 @@ return array(
     'MSG_RESTORED'         => '%1$s auf Version %2$s zurückgesetzt.',
     'ERR_RESTORE'          => 'Zurückspielen fehlgeschlagen: %s',
     'UPD_NO_ZIP'           => 'im AOR gibt es zu diesem Eintrag keine ZIP-Datei – Update von Hand nach Anleitung',
+    'ERR_NOT_UPDATED'      => '%s wurde nicht aktualisiert.',
 );

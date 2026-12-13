@@ -76,4 +76,5 @@ return array(
     'MSG_RESTORED'         => '%1$s set back to version %2$s.',
     'ERR_RESTORE'          => 'Restore failed: %s',
     'UPD_NO_ZIP'           => 'the AOR offers no ZIP file for this entry – update by hand following its instructions',
+    'ERR_NOT_UPDATED'      => '%s was not updated.',
 );
