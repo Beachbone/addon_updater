@@ -4,7 +4,7 @@
  */
 defined('WB_PATH') or die('No direct access');
 
-foreach (array('AuDb', 'AuInfo', 'AuHttp', 'AuChecker') as $auClass) {
+foreach (array('AuDb', 'AuInfo', 'AuHttp', 'AuChecker', 'AuUpdater') as $auClass) {
     if (!class_exists($auClass, false)) {
         require_once __DIR__ . '/classes/' . $auClass . '.php';
     }

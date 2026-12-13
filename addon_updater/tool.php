@@ -44,8 +44,9 @@ if ($action === 'bg_check') {
 }
 
 // ── form actions ────────────────────────────────────────────────────────
-$messages = array();
-$errors   = array();
+$messages     = array();
+$errors       = array();
+$updateOutput = '';
 
 if ($action !== '') {
     if (!$isAdmin) {
@@ -90,11 +91,104 @@ if ($action !== '') {
                 $checker->runOne($dir);
                 $messages[] = sprintf($txt['MSG_SOURCE_SAVED'], $dir);
                 break;
+
+            case 'update':
+                // Runs in global scope on purpose: the module's upgrade.php
+                // (WBCE 1.6 path) expects $database, $admin … as globals.
+                // Variables get an $au_ prefix so upgrade.php cannot clobber them.
+                $au_dir       = isset($_POST['directory']) ? (string) $_POST['directory'] : '';
+                $au_installed = AuDb::installedModules();
+                $au_rows      = AuDb::all();
+                $au_row       = isset($au_rows[$au_dir]) ? $au_rows[$au_dir] : null;
+                if (!isset($au_installed[$au_dir]) || $au_row === null) {
+                    $errors[] = $txt['ERR_UNKNOWN_MODULE'];
+                    break;
+                }
+                if (($au_why = AuUpdater::blockedReason($au_row)) !== '') {
+                    $errors[] = $au_dir . ': ' . $txt[$au_why];
+                    break;
+                }
+                if ((int) AuDb::meta('updating', 0) > time() - 600) {
+                    $errors[] = $txt['ERR_BUSY'];
+                    break;
+                }
+                AuDb::setMeta('updating', time());
+                if (function_exists('set_time_limit')) {
+                    @set_time_limit(300);
+                }
+                $au_from = $au_installed[$au_dir]['version'];
+
+                $au_prep = AuUpdater::prepare($au_dir, $au_row, $au_from);
+                if (isset($au_prep['error'])) {
+                    AuDb::setMeta('updating', 0);
+                    $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_prep['error']);
+                    break;
+                }
+                $au_backup = AuUpdater::backup($au_dir, $au_from);
+                if (isset($au_backup['error'])) {
+                    @unlink($au_prep['package']);
+                    AuDb::setMeta('updating', 0);
+                    $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_backup['error']);
+                    break;
+                }
+                $au_backupRel = substr($au_backup['file'], strlen(WB_PATH) + 1);
+                $au_output    = '';
+                $au_ok        = false;
+
+                if (AuUpdater::isWbce17() && class_exists('AddonService') && method_exists('AddonService', 'stageFromZip')) {
+                    // WBCE 1.7: the core does the rest (CodeVet, precheck, copy, DB, upgrade.php)
+                    $au_res = AuUpdater::install17($au_prep['package'], $au_dir);
+                    $au_ok  = $au_res['ok'];
+                    $au_output = $au_res['output'];
+                    foreach ($au_res['messages'] as $au_m) {
+                        $errors[] = $au_m;
+                    }
+                    AuUpdater::invalidateOpcache(WB_PATH . '/modules/' . $au_dir);
+                } else {
+                    // WBCE 1.6: steps of admin/modules/install.php
+                    $au_stage = AuUpdater::stage16($au_prep['package']);   // precheck may stop here (core error page)
+                    if (isset($au_stage['error'])) {
+                        $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_stage['error']);
+                    } elseif (($au_err = AuUpdater::copy16($au_prep['package'], $au_dir, $au_backup['file'])) !== '') {
+                        $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_err);
+                        AuUpdater::cleanup16();
+                    } else {
+                        // DB entry from the staged copy (as the core does, avoids opcache issues)
+                        upgrade_module($au_stage['stage'], false);
+                        AuUpdater::cleanup16();
+                        if (is_file(WB_PATH . '/modules/' . $au_dir . '/upgrade.php')) {
+                            ob_start();
+                            try {
+                                require WB_PATH . '/modules/' . $au_dir . '/upgrade.php';
+                            } catch (Throwable $au_e) {
+                                $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, 'upgrade.php: ' . $au_e->getMessage());
+                            }
+                            $au_output = (string) ob_get_clean();
+                        }
+                        $au_ok = true;
+                    }
+                }
+                @unlink($au_prep['package']);
+                AuDb::setMeta('updating', 0);
+
+                $txt = au_lang();   // in case upgrade.php used the same names
+                if ($au_ok) {
+                    $messages[] = sprintf($txt['MSG_UPDATED'], $au_dir, $au_from, $au_prep['to']);
+                }
+                $messages[] = sprintf($txt['MSG_BACKUP'], $au_backupRel);
+                $au_checker = new AuChecker();
+                $au_checker->runOne($au_dir);
+                $updateOutput = trim(strip_tags($au_output));
+                break;
         }
     }
 }
 
 // ── data for the page ───────────────────────────────────────────────────
+// (re-set: a module's upgrade.php runs in this scope and may reuse the names)
+$isAdmin   = au_is_admin();
+$toolUrl   = ADMIN_URL . '/admintools/tool.php?tool=addon_updater';
+$isWbce17  = AuUpdater::isWbce17();
 $rows      = AuDb::all();
 $installed = AuDb::installedModules();
 $lastCheck = (int) AuDb::meta('last_check', 0);
@@ -141,10 +235,14 @@ table.au-table tr.st-update td{background:#fdecea}
 .au-errtxt{font-size:12px;color:#b3261e}
 .au-url{display:flex;gap:6px;margin-top:4px}.au-url input[type=text]{flex:1;min-width:180px}
 .au-note{font-size:12px;color:#666;margin-top:14px;line-height:1.5}
+.au-upd{margin-top:6px}.au-upd button{font-weight:600}
+.au-hint{font-size:11px;color:#757575;margin-top:4px;max-width:180px}
+.au-out{margin:0 0 10px}.au-out pre{white-space:pre-wrap;max-height:240px;overflow:auto;background:#f5f5f5;padding:8px;font-size:12px}
 </style>
 <div class="au-wrap">
 <?php foreach ($messages as $m): ?><div class="au-msg"><?= au_h($m) ?></div><?php endforeach ?>
 <?php foreach ($errors as $e): ?><div class="au-err"><?= au_h($e) ?></div><?php endforeach ?>
+<?php if ($updateOutput !== ''): ?><details class="au-out"><summary><?= au_h($txt['OUTPUT_LABEL']) ?></summary><pre><?= au_h($updateOutput) ?></pre></details><?php endif ?>
 <?php if (!AuHttp::available()): ?><div class="au-err"><?= au_h($txt['ERR_CURL']) ?></div><?php endif ?>
 
 <div class="au-bar">
@@ -193,7 +291,23 @@ table.au-table tr.st-update td{background:#fdecea}
     <td><?= au_h($mod['name']) ?><br><span class="au-dir"><?= au_h($dir) ?></span></td>
     <td><?= au_h($mod['version']) ?></td>
     <td><?= au_h(isset($r['latest']) && $r['latest'] !== '' ? $r['latest'] : '–') ?></td>
-    <td><span class="au-pill <?= au_h($status) ?>"><?= au_h(isset($txt['ST_' . $status]) ? $txt['ST_' . $status] : $status) ?></span></td>
+    <td><span class="au-pill <?= au_h($status) ?>"><?= au_h(isset($txt['ST_' . $status]) ? $txt['ST_' . $status] : $status) ?></span>
+    <?php if ($status === 'update' && $isAdmin):
+        $why = AuUpdater::blockedReason($r);
+        if ($why === ''):
+            $confirm = sprintf($txt['CONFIRM_UPDATE'], $mod['name'], $mod['version'], $r['latest'])
+                     . (($source === 'core' && $isWbce17) ? "\n\n" . $txt['CONFIRM_CORE_DEV'] : '');
+    ?>
+        <form method="post" action="<?= au_h($toolUrl) ?>" class="au-upd" onsubmit="return confirm(<?= au_h(json_encode($confirm)) ?>);"><?= $ftan ?>
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="directory" value="<?= au_h($dir) ?>">
+            <button type="submit" class="button"><?= au_h($txt['BTN_UPDATE']) ?></button>
+        </form>
+        <?php else: ?>
+        <div class="au-hint"><?= au_h($txt[$why]) ?></div>
+        <?php endif ?>
+    <?php endif ?>
+    </td>
     <td class="au-src">
         <?= au_h(isset($txt['SRC_' . $source]) ? $txt['SRC_' . $source] : $source) ?>
         <?php if ($info !== '' && preg_match('~^https://~', $info)): ?>
