@@ -32,6 +32,12 @@
 /* Markierte Zeile als Randstreifen, keine Fläche (Kontrast des gedämpften Textes bleibt). */
 .addon_updater-tool tr.au-row-update td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
+/* Ladeanzeige: Spinner vom Kern (cp-spinner), Knöpfe während einer Aktion gesperrt */
+.addon_updater-tool .au-busy .signal-icon { display: inline-flex; }
+.addon_updater-tool button[aria-busy="true"] { cursor: progress; }
+.addon_updater-tool button:disabled:not([aria-busy="true"]) { opacity: .6; cursor: not-allowed; }
+.addon_updater-tool button .cp-spinner { vertical-align: -.1em; }
+
 /* Text nur für Screenreader (Kern-.sr-only fehlt auf Ständen vor @ef709d49 und in 1.6). */
 .addon_updater-tool .au-sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

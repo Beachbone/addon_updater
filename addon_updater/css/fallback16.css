@@ -80,6 +80,14 @@
 
 .addon_updater-tool .cp-code { font-family: var(--font-mono); background: var(--surface3); padding: .5rem; border-radius: var(--r); }
 
+/* Spinner wie cp_chrome.css (eigener Keyframe-Name, um nichts im 1.6-Theme zu treffen) */
+@keyframes au-spin { to { transform: rotate(360deg); } }
+.addon_updater-tool .cp-spinner {
+    display: inline-block; width: .85em; height: .85em; flex-shrink: 0;
+    border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
+    animation: au-spin .6s linear infinite; opacity: .65;
+}
+
 /* Meldungen – Aufbau wie cp_alerts.css, Farben über die Tokens */
 .addon_updater-tool .alertbox_success,
 .addon_updater-tool .alertbox_error,

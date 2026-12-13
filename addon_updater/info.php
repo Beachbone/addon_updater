@@ -13,7 +13,7 @@
 $module_directory   = 'addon_updater';
 $module_name        = 'Addon Updater';
 $module_function    = 'tool,initialize';
-$module_version     = '0.4.4';
+$module_version     = '0.4.5';
 $module_status      = 'beta';
 $module_platform    = '1.6.0';
 $module_author      = 'Beach';
@@ -25,6 +25,7 @@ $module_description = 'Shows which installed modules have a newer version (core 
 /**
  * Version history
  *
+ * 0.4.5 - updates, checks and restores show the core spinner and lock the other buttons
  * 0.4.4 - a failed update shows no green message; backup path goes into the error
  *
  * 0.4.3 - no leftover backup when the core refuses a package before copying (e.g. CodeVet)

@@ -77,4 +77,11 @@ return array(
     'ERR_RESTORE'          => 'Zurückspielen fehlgeschlagen: %s',
     'UPD_NO_ZIP'           => 'im AOR gibt es zu diesem Eintrag keine ZIP-Datei – Update von Hand nach Anleitung',
     'ERR_NOT_UPDATED'      => '%s wurde nicht aktualisiert.',
+    'BUSY_CHECK'           => 'Module werden geprüft …',
+    'BUSY_REMAP'           => 'Module werden dem AOR zugeordnet …',
+    'BUSY_UPDATE'          => 'Wird aktualisiert …',
+    'BUSY_UPDATE_ALL'      => 'Module werden aktualisiert …',
+    'BUSY_SAVE'            => 'Adresse wird geprüft …',
+    'BUSY_RESTORE'         => 'Sicherung wird zurückgespielt …',
+    'BUSY_NOTE'            => 'Bitte die Seite nicht schließen.',
 );

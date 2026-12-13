@@ -309,6 +309,10 @@ if (!$isWbce17 && class_exists('I')) {
 ?>
 <section class="cp-main addon_updater-tool">
 <div class="cp-pane-inlay">
+<div class="alertbox_info au-busy" id="au-busy" role="status" aria-live="polite" hidden>
+    <span class="signal-icon"><span class="cp-spinner" aria-hidden="true"></span></span>
+    <span class="au-busy-text"></span> <?= au_h($txt['BUSY_NOTE']) ?>
+</div>
 <?php
 // Results of the last action (Post/Redirect/Get). WBCE 1.7 shows them as core
 // toasts (au_flash_store); what is left here is shown as core alert boxes.
@@ -327,11 +331,11 @@ if ($lastCheck === 0): ?>
 
 <div class="cp-toolbar">
 <?php if ($isAdmin): ?>
-    <form method="post" action="<?= au_h($toolUrl) ?>" class="au-inline"><?= $ftan ?>
+    <form method="post" data-busy="<?= au_h($txt['BUSY_CHECK']) ?>" action="<?= au_h($toolUrl) ?>" class="au-inline"><?= $ftan ?>
         <input type="hidden" name="action" value="check_now">
         <button type="submit" class="button toggler"><i class="fa fa-refresh" aria-hidden="true"></i> <?= au_h($txt['BTN_CHECK']) ?></button>
     </form>
-    <form method="post" action="<?= au_h($toolUrl) ?>" class="au-inline"><?= $ftan ?>
+    <form method="post" data-busy="<?= au_h($txt['BUSY_REMAP']) ?>" action="<?= au_h($toolUrl) ?>" class="au-inline"><?= $ftan ?>
         <input type="hidden" name="action" value="remap">
         <button type="submit" class="button toggler" aria-describedby="au-remap-hint"><i class="fa fa-random" aria-hidden="true"></i> <?= au_h($txt['BTN_REMAP']) ?></button>
         <span id="au-remap-hint" class="au-sr-only"><?= au_h($txt['BTN_REMAP_TITLE']) ?></span>
@@ -343,7 +347,7 @@ if ($lastCheck === 0): ?>
                 . "\n\n" . $txt['CONFIRM_ALL_BACKUP']
                 . (($anyCore && $isWbce17) ? "\n\n" . $txt['CONFIRM_CORE_DEV'] : '');
 ?>
-    <form method="post" action="<?= au_h($toolUrl) ?>" class="au-inline pull-right" data-confirm="<?= au_h($confirmAll) ?>"><?= $ftan ?>
+    <form method="post" data-busy="<?= au_h($txt['BUSY_UPDATE_ALL']) ?>" action="<?= au_h($toolUrl) ?>" class="au-inline pull-right" data-confirm="<?= au_h($confirmAll) ?>"><?= $ftan ?>
         <input type="hidden" name="action" value="update_all">
         <button type="submit" class="button ico-save"><i class="fa fa-download" aria-hidden="true"></i> <?= au_h(sprintf($txt['BTN_UPDATE_ALL'], count($updatable))) ?></button>
     </form>
@@ -402,7 +406,7 @@ foreach ($installed as $dir => $mod):
                                  . "\n\n" . $txt['CONFIRM_BACKUP']
                                  . (($source === 'core' && $isWbce17) ? "\n\n" . $txt['CONFIRM_CORE_DEV'] : '');
                     ?>
-                        <form method="post" action="<?= au_h($toolUrl) ?>" class="au-inline" data-confirm="<?= au_h($confirm) ?>"><?= $ftan ?>
+                        <form method="post" data-busy="<?= au_h($txt['BUSY_UPDATE']) ?>" action="<?= au_h($toolUrl) ?>" class="au-inline" data-confirm="<?= au_h($confirm) ?>"><?= $ftan ?>
                             <input type="hidden" name="action" value="update">
                             <input type="hidden" name="directory" value="<?= au_h($dir) ?>">
                             <button type="submit" class="btn-inline <?= $isWbce17 ? 'green' : 'au-btn-go' ?>"><i class="fa fa-download" aria-hidden="true"></i> <?= au_h($txt['BTN_UPDATE']) ?><span class="au-sr-only"> <?= au_h($mod['name']) ?></span></button>
@@ -436,7 +440,7 @@ foreach ($installed as $dir => $mod):
     }
     uasort($names, 'strcasecmp');
 ?>
-<form method="post" action="<?= au_h($toolUrl) ?>" id="au-source"><?= $ftan ?>
+<form method="post" data-busy="<?= au_h($txt['BUSY_SAVE']) ?>" action="<?= au_h($toolUrl) ?>" id="au-source"><?= $ftan ?>
 <input type="hidden" name="action" value="save_source">
 <div class="cp-card">
     <div class="cp-card-head"><h2 class="au-card-title"><i class="fa fa-link" aria-hidden="true"></i> <?= au_h($txt['CARD_SOURCE']) ?></h2></div>
@@ -498,7 +502,7 @@ foreach ($installed as $dir => $mod):
                 <td class="au-ver"><?= au_h($bk['version']) ?></td>
                 <td class="sm-hide au-ver"><?= au_h($fmtTime($bk['time'])) ?></td>
                 <td>
-                    <form method="post" action="<?= au_h($toolUrl) ?>" class="au-inline" data-confirm="<?= au_h($confirm) ?>"><?= $ftan ?>
+                    <form method="post" data-busy="<?= au_h($txt['BUSY_RESTORE']) ?>" action="<?= au_h($toolUrl) ?>" class="au-inline" data-confirm="<?= au_h($confirm) ?>"><?= $ftan ?>
                         <input type="hidden" name="action" value="restore">
                         <input type="hidden" name="backup" value="<?= au_h($bk['file']) ?>">
                         <button type="submit" class="button toggler"><i class="fa fa-undo" aria-hidden="true"></i> <?= au_h($txt['BTN_RESTORE']) ?><span class="au-sr-only"> <?= au_h($bName . ' ' . $bk['version']) ?></span></button>

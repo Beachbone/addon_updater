@@ -77,4 +77,11 @@ return array(
     'ERR_RESTORE'          => 'Restore failed: %s',
     'UPD_NO_ZIP'           => 'the AOR offers no ZIP file for this entry – update by hand following its instructions',
     'ERR_NOT_UPDATED'      => '%s was not updated.',
+    'BUSY_CHECK'           => 'Checking modules …',
+    'BUSY_REMAP'           => 'Matching modules with the AOR …',
+    'BUSY_UPDATE'          => 'Updating …',
+    'BUSY_UPDATE_ALL'      => 'Updating modules …',
+    'BUSY_SAVE'            => 'Checking the address …',
+    'BUSY_RESTORE'         => 'Restoring the backup …',
+    'BUSY_NOTE'            => 'Please keep this page open.',
 );
