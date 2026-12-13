@@ -1,0 +1,35 @@
+<?php
+/**
+ * Addon Updater — shows which installed modules have a newer version.
+ *
+ * Sources: core modules from the WBCE repository on GitHub, other modules
+ * from the WBCE Add-On Repository (AOR), or an address the administrator
+ * enters (info.php, GitHub repository or ZIP file).
+ *
+ * Runs on WBCE 1.6.x and 1.7.x without changes to the core.
+ *
+ * @license GNU GPL2 (or any later version)
+ */
+$module_directory   = 'addon_updater';
+$module_name        = 'Addon Updater';
+$module_function    = 'tool,initialize';
+$module_version     = '0.1.3';
+$module_status      = 'beta';
+$module_platform    = '1.6.0';
+$module_author      = 'Beach';
+$module_license     = 'GNU GPL2 (or any later version)';
+$module_description = 'Shows which installed modules have a newer version (core modules via GitHub, '
+                    . 'others via the WBCE Add-On Repository or an address of your own) and '
+                    . 'notifies administrators in the backend.';
+
+/**
+ * Version history
+ *
+ * 0.1.3 - texts in the user's language on WBCE 1.6 too
+ *
+ * 0.1.2 - AOR: item pages without ZIP, ZIP check only on .zip links
+ *
+ * 0.1.1 - GitHub release: check that the repository belongs to the module
+ *
+ * 0.1.0 - first version: check and notification, no update yet
+ */
