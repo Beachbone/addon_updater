@@ -1,0 +1,75 @@
+/* Addon Updater – Backend (WBCE 1.7 Design System „WBCE 1.7 Backend“).
+   Farben nur über die Kern-Tokens; WBCE 1.6 bekommt sie aus css/fallback16.css.
+   Jede Regel hängt am Wrapper .addon_updater-tool. */
+
+/* Themes legen den Inhalt in eine Layout-Tabelle; contain nimmt das Tool aus deren Breitenberechnung. */
+.addon_updater-tool { contain: inline-size; }
+
+/* ── eigene Klassen (Präfix au-) ── */
+.addon_updater-tool .au-pad { padding: .7rem 1rem; }
+.addon_updater-tool .au-table-wrap { overflow-x: auto; position: relative; }
+.addon_updater-tool .au-sum { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .7rem; }
+.addon_updater-tool .au-inline { display: inline-flex; align-items: center; gap: .3rem; margin-top: 0; margin-bottom: 0; }
+.addon_updater-tool .au-filter { display: inline-flex; align-items: center; gap: .3rem; }
+.addon_updater-tool .au-last { color: var(--text-dim); }
+.addon_updater-tool .au-ver { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.addon_updater-tool .au-note { color: var(--text-dim); margin-top: .2rem; }
+.addon_updater-tool .au-note-err { color: color-mix(in srgb, var(--danger) 75%, var(--text)); margin-top: .2rem; }
+.addon_updater-tool .au-foot-note { color: var(--text-dim); line-height: 1.5; margin: 0; }
+.addon_updater-tool .au-output { margin-top: .7rem; }
+.addon_updater-tool .au-output pre { white-space: pre-wrap; max-height: 15rem; overflow: auto; }
+.addon_updater-tool input.au-input-url.au-input-url { width: 36rem; max-width: 100%; box-sizing: border-box; }
+
+/* Markierte Zeile als Randstreifen, keine Fläche (Kontrast des gedämpften Textes bleibt). */
+.addon_updater-tool tr.au-row-update td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* Text nur für Screenreader (Kern-.sr-only fehlt auf Ständen vor @ef709d49 und in 1.6). */
+.addon_updater-tool .au-sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ── begründete Ausnahmen an Kern-Klassen ── */
+
+/* cp-table setzt die erste Spalte in Mono und rechtsbündig (gedacht für Nummern);
+   hier steht dort der Verzeichnisname – linksbündig lesbarer. */
+.addon_updater-tool table.cp-table tbody tr td:first-child { text-align: left; }
+
+/* cp-badge fehlt in älteren 1.7-DEV-Ständen; gleiche Werte wie im Kern. */
+.addon_updater-tool .cp-badge {
+    display: inline-block; padding: .1em .5em; border-radius: 999px;
+    font-weight: 600; line-height: 1.5; white-space: nowrap; background: var(--surface3);
+}
+.addon_updater-tool .cp-badge--live  { background: var(--success-bg); }
+.addon_updater-tool .cp-badge--draft,
+.addon_updater-tool .cp-badge--warn  { background: var(--warning-bg); }
+.addon_updater-tool .cp-badge--stop  { background: var(--danger-bg); }
+
+/* Kontraste nach Leitfaden: hält 4,5:1 in Kern-Standard, Argos und Flat. */
+.addon_updater-tool .cp-badge,
+.addon_updater-tool .cp-badge--muted { color: color-mix(in srgb, var(--text-dim) 70%, var(--text)); }
+.addon_updater-tool .cp-badge--draft,
+.addon_updater-tool .cp-badge--warn  { color: color-mix(in srgb, var(--warning) 45%, var(--text)); }
+.addon_updater-tool .cp-badge--live  { color: color-mix(in srgb, var(--success) 50%, var(--text)); }
+.addon_updater-tool .cp-badge--stop  { color: color-mix(in srgb, var(--danger) 75%, var(--text)); }
+.addon_updater-tool .button.ico-save { background: color-mix(in srgb, var(--success) 65%, #000); }
+.addon_updater-tool .button.ico-save:hover { background: color-mix(in srgb, var(--success) 55%, #000); }
+.addon_updater-tool .btn-inline.green { background: color-mix(in srgb, var(--success) 65%, #000); }
+.addon_updater-tool .cp-pane-inlay a:not(.button):not(.btn-inline) { color: color-mix(in srgb, var(--accent) 55%, var(--text)); }
+.addon_updater-tool .cp-setting-hint { color: var(--text-dim); }
+.addon_updater-tool .cp-card-head,
+.addon_updater-tool .cp-table thead th { color: color-mix(in srgb, var(--text-dim) 70%, var(--text)); }
+.addon_updater-tool .cp-card-head h2.au-card-title { color: inherit; border: 0; margin: 0; padding: 0; font: inherit; background: none; }
+/* Argos und MAK verstecken .adminModuleWrapper h2:first-of-type – das trifft jeden Kartentitel. */
+.addon_updater-tool .cp-card-head h2.au-card-title { display: block; }
+.addon_updater-tool .button.toggler { color: color-mix(in srgb, var(--text-dim) 70%, var(--text)); }
+.addon_updater-tool .btn-inline .fa { color: currentColor; }
+
+/* Sichtbarer Fokus für alles Bedienbare. */
+.addon_updater-tool button:focus-visible,
+.addon_updater-tool a:focus-visible,
+.addon_updater-tool summary:focus-visible,
+.addon_updater-tool input:focus-visible,
+.addon_updater-tool select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+}

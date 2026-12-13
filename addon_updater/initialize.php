@@ -53,26 +53,24 @@ function au_backend_notice()
 
     if ($count > 0) {
         // One notice only: a compact badge (same on 1.6 and 1.7). On narrow
-        // screens just a round dot with the number. "×" hides it for this
-        // browser session — until the number of updates changes.
-        I::insertCssCode(
-            '#au-badge{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;align-items:stretch;'
-            . 'background:#b3261e;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);font:600 13px/1.2 sans-serif}'
-            . '#au-badge a{color:#fff!important;text-decoration:none!important;padding:6px 4px 6px 12px;display:flex;align-items:center;gap:5px}'
-            . '#au-badge button{background:none;border:0;color:#fff;opacity:.75;cursor:pointer;font:inherit;padding:0 10px 0 6px}'
-            . '#au-badge button:hover{opacity:1}#au-badge:hover{background:#8c1d18}'
-            . '@media (max-width:600px){#au-badge .au-t{display:none}#au-badge a{padding:7px 2px 7px 11px}#au-badge button{padding:0 9px 0 4px}}',
-            'HEAD BTM-', 'addon_updater_css'
-        );
+        // screens just the icon with the number. The close button hides it for
+        // this browser session — until the number of updates changes.
+        if (!AuUpdater::isWbce17()) {
+            I::insertCssFile(WB_URL . '/modules/addon_updater/css/fallback16.css', 'HEAD BTM-', 'addon_updater_fallback16');
+        }
+        I::insertCssFile(WB_URL . '/modules/addon_updater/css/badge.css', 'HEAD BTM-', 'addon_updater_badge');
         $label = sprintf($count === 1 ? $txt['BADGE_ONE'] : $txt['BADGE_MANY'], $count);
         $js .= '(function(){var k="au_badge_hidden",c=' . json_encode((string) $count) . ';'
             . 'try{if(sessionStorage.getItem(k)===c)return;}catch(e){}'
-            . 'var d=document.createElement("div");d.id="au-badge";'
-            . 'var a=document.createElement("a");a.href=' . json_encode($toolUrl) . ';a.title=' . json_encode($label) . ';'
-            . 'var n=document.createElement("span");n.textContent=' . json_encode('⬆ ' . $count) . ';'
-            . 'var t=document.createElement("span");t.className="au-t";t.textContent=' . json_encode(trim(preg_replace('~^\d+~', '', $label))) . ';'
-            . 'a.appendChild(n);a.appendChild(t);'
-            . 'var b=document.createElement("button");b.type="button";b.textContent="×";b.title=' . json_encode($txt['BADGE_HIDE']) . ';'
+            . 'function el(t,cl){var x=document.createElement(t);if(cl)x.className=cl;return x;}'
+            . 'var d=el("div");d.id="au-badge";d.setAttribute("role","status");'
+            . 'var a=el("a","au-badge-link");a.href=' . json_encode($toolUrl) . ';a.setAttribute("aria-label",' . json_encode($label) . ');'
+            . 'var i=el("i","fa fa-arrow-circle-up");i.setAttribute("aria-hidden","true");'
+            . 'var n=el("span");n.setAttribute("aria-hidden","true");n.textContent=' . json_encode((string) $count) . ';'
+            . 'var t=el("span","au-badge-text");t.setAttribute("aria-hidden","true");t.textContent=' . json_encode(trim(preg_replace('~^\d+~', '', $label))) . ';'
+            . 'a.appendChild(i);a.appendChild(n);a.appendChild(t);'
+            . 'var b=el("button","au-badge-close");b.type="button";b.setAttribute("aria-label",' . json_encode($txt['BADGE_HIDE']) . ');'
+            . 'var x=el("i","fa fa-times");x.setAttribute("aria-hidden","true");b.appendChild(x);'
             . 'b.onclick=function(){try{sessionStorage.setItem(k,c);}catch(e){}d.remove();};'
             . 'd.appendChild(a);d.appendChild(b);document.body.appendChild(d);})();';
     }

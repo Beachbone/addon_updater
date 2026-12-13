@@ -1,0 +1,24 @@
+/* Addon Updater – Hinweis „Modul-Updates verfügbar“ unten rechts auf jeder Backendseite.
+   Knopffläche unter fester weißer Schrift, deshalb gegen #000 gemischt (Leitfaden). */
+#au-badge {
+    position: fixed; right: .75rem; bottom: .75rem; z-index: 9999;
+    display: flex; align-items: stretch;
+    background: color-mix(in srgb, var(--danger) 85%, #000);
+    border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+    font-family: var(--font-ui); font-size: .82rem; font-weight: 600; line-height: 1.2;
+}
+#au-badge:hover { background: color-mix(in srgb, var(--danger) 65%, #000); }
+#au-badge a.au-badge-link,
+#au-badge a.au-badge-link:hover,
+#au-badge a.au-badge-link:visited {
+    color: #fff; text-decoration: none;
+    display: flex; align-items: center; gap: .35rem; padding: .4rem .25rem .4rem .8rem;
+}
+#au-badge button.au-badge-close {
+    background: none; border: 0; color: #fff; cursor: pointer; font: inherit; padding: 0 .7rem 0 .4rem;
+}
+#au-badge a.au-badge-link:focus-visible,
+#au-badge button.au-badge-close:focus-visible { outline: 2px solid #fff; outline-offset: -3px; border-radius: 999px; }
+@media (max-width: 600px) {
+    #au-badge .au-badge-text { display: none; }
+}

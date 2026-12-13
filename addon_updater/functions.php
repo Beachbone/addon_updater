@@ -67,4 +67,37 @@ if (!function_exists('au_lang')) {
         $running = (int) AuDb::meta('running', 0);
         return $last < time() - 86400 && $running < time() - 600;
     }
+
+    /**
+     * Keep the results of a form action for the page after the redirect.
+     */
+    function au_flash_store(array $messages, array $errors, $output)
+    {
+        $_SESSION['addon_updater_flash'] = array(
+            'messages' => array_values($messages),
+            'errors'   => array_values($errors),
+            'output'   => (string) $output,
+        );
+    }
+
+    /**
+     * Take the stored results (once). On WBCE 1.7 success messages become
+     * core toasts; errors always stay on the page as alert boxes.
+     */
+    function au_flash_take()
+    {
+        $f = isset($_SESSION['addon_updater_flash']) && is_array($_SESSION['addon_updater_flash'])
+            ? $_SESSION['addon_updater_flash'] : array();
+        unset($_SESSION['addon_updater_flash']);
+        $f += array('messages' => array(), 'errors' => array(), 'output' => '');
+        if ($f['messages'] && class_exists('Alerts') && method_exists('Alerts', 'sessionToast')) {
+            $html = array();
+            foreach ($f['messages'] as $m) {
+                $html[] = au_h($m);
+            }
+            (new Alerts())->sessionToast(implode('<br>', $html), 'success', 6000);
+            $f['messages'] = array();
+        }
+        return $f;
+    }
 }

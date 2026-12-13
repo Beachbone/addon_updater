@@ -1,0 +1,88 @@
+/* Addon Updater – Ersatz für WBCE 1.6.
+   1.6 kennt weder die Farb-Tokens (cp_theme.css) noch die cp-*-Klassen (cp_chrome.css) von 1.7.
+   Diese Datei wird nur unter 1.6 geladen und liefert beides mit den Werten des Kern-Standards,
+   beschränkt auf den Wrapper des Moduls und den Update-Hinweis. */
+
+.addon_updater-tool,
+#au-badge {
+    --accent: #447fbc;
+    --surface: #ffffff;
+    --surface2: #fefefe;
+    --surface3: #eceff4;
+    --text: #1e2530;
+    --text-dim: #555f6d;
+    --text-muted: #636e7c;
+    --border: #dde1e8;
+    --success: #336f3c;
+    --success-bg: #d6f0db;
+    --warning: #9a6008;
+    --warning-bg: #fef3cd;
+    --danger: #b02a37;
+    --danger-bg: #f8d7da;
+    --info: #0c5fa5;
+    --info-bg: #cfe2ff;
+    --r: 4px;
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Liberation Mono", monospace;
+}
+
+/* Struktur – gleiche Werte wie cp_chrome.css (Stand WBCE 1.7.0) */
+.addon_updater-tool { position: relative; margin: 14px 0; color: var(--text); background: var(--surface); border-radius: var(--r); }
+.addon_updater-tool .cp-pane-inlay { padding: 1rem 1.1rem 1.6rem; }
+.addon_updater-tool .cp-toolbar {
+    display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; min-height: 2.4rem;
+    padding: .4rem 0 .6rem; margin-bottom: .6rem; border-bottom: 1px solid var(--border);
+}
+.addon_updater-tool .cp-toolbar .pull-right { margin-left: auto; }
+.addon_updater-tool .cp-card { border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 1rem; background: var(--surface); }
+.addon_updater-tool .cp-card-head {
+    display: flex; align-items: center; gap: .6rem; padding: .55rem 1rem;
+    font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    background: var(--surface3); border-bottom: 1px solid var(--border); border-radius: var(--r) var(--r) 0 0;
+}
+.addon_updater-tool .cp-card-body { padding: .1rem 0; }
+.addon_updater-tool .cp-card-foot {
+    display: flex; align-items: center; gap: .45rem; padding: .4rem 1rem;
+    background: var(--surface3); border-top: 1px solid var(--border); border-radius: 0 0 var(--r) var(--r);
+}
+.addon_updater-tool .cp-card-foot .pos-right { margin-left: auto; }
+.addon_updater-tool .cp-setting-row {
+    display: grid; grid-template-columns: 33% 1fr; gap: .4rem 1rem; align-items: start;
+    padding: .6rem 1rem; border-bottom: 1px solid var(--border);
+}
+.addon_updater-tool .cp-setting-row:last-child { border-bottom: 0; }
+.addon_updater-tool .cp-setting-name { text-align: right; padding-top: .3rem; font-weight: 600; }
+.addon_updater-tool .cp-setting-value { min-width: 0; }
+.addon_updater-tool .cp-setting-hint { font-size: .85em; margin-top: .3rem; }
+.addon_updater-tool table.cp-table { width: 100%; border-collapse: collapse; font-size: .82rem; border: 1px solid var(--border); }
+.addon_updater-tool table.cp-table th,
+.addon_updater-tool table.cp-table td { padding: .42rem .65rem; vertical-align: top; border-bottom: 1px solid var(--border); text-align: left; }
+.addon_updater-tool .cp-table thead th {
+    font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .01em;
+    border-bottom-width: 2px; background: var(--surface3);
+}
+.addon_updater-tool table.cp-table tbody tr td:first-child { font-family: var(--font-mono); white-space: nowrap; font-size: 90%; }
+.addon_updater-tool table.cp-table tbody tr td:last-child { text-align: right; white-space: nowrap; }
+.addon_updater-tool .cp-badge { font-size: .72em; letter-spacing: .01em; }
+.addon_updater-tool .btn-inline {
+    display: inline-block; padding: .22em .55em; font-size: .75em; font-weight: 600; line-height: 1.5;
+    border: 0; border-radius: 3px; cursor: pointer; color: #fff;
+}
+.addon_updater-tool .cp-code { font-family: var(--font-mono); background: var(--surface3); padding: .5rem; border-radius: var(--r); }
+
+/* Meldungen – Aufbau wie cp_alerts.css, Farben über die Tokens */
+.addon_updater-tool .alertbox_success,
+.addon_updater-tool .alertbox_error,
+.addon_updater-tool .alertbox_info {
+    position: relative; padding: 14px 20px 14px 52px; margin-bottom: 12px; line-height: 1.5;
+    border-radius: var(--r); border-left: 4px solid transparent;
+}
+.addon_updater-tool .alertbox_success { background: var(--success-bg); border-left-color: var(--success); color: color-mix(in srgb, var(--success) 50%, var(--text)); }
+.addon_updater-tool .alertbox_error   { background: var(--danger-bg);  border-left-color: var(--danger);  color: color-mix(in srgb, var(--danger) 75%, var(--text)); }
+.addon_updater-tool .alertbox_info    { background: var(--info-bg);    border-left-color: var(--info);    color: color-mix(in srgb, var(--info) 75%, var(--text)); }
+.addon_updater-tool .signal-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+
+@media (max-width: 680px) {
+    .addon_updater-tool .cp-setting-row { grid-template-columns: 1fr; }
+    .addon_updater-tool .cp-setting-name { text-align: left; padding-top: 0; }
+}
