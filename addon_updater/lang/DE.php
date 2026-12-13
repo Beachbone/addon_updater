@@ -53,8 +53,6 @@ return array(
     'SUM_error'          => 'mit Fehler',
     'CARD_MODULES'       => 'Module',
     'TABLE_CAPTION'      => 'Installierte Module und verfügbare Updates',
-    'COL_DIR'            => 'Verzeichnis',
-    'COL_ACTIONS'        => 'Aktionen',
     'CARD_SOURCE'        => 'Eigene Prüfadresse',
     'LBL_MODULE'         => 'Modul',
     'LBL_URL'            => 'Adresse',

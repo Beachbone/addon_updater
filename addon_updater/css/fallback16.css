@@ -61,13 +61,22 @@
     font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .01em;
     border-bottom-width: 2px; background: var(--surface3);
 }
-.addon_updater-tool table.cp-table tbody tr td:first-child { font-family: var(--font-mono); white-space: nowrap; font-size: 90%; }
-.addon_updater-tool table.cp-table tbody tr td:last-child { text-align: right; white-space: nowrap; }
 .addon_updater-tool .cp-badge { font-size: .72em; letter-spacing: .01em; }
-.addon_updater-tool .btn-inline {
+.addon_updater-tool button.btn-inline {
     display: inline-block; padding: .22em .55em; font-size: .75em; font-weight: 600; line-height: 1.5;
     border: 0; border-radius: 3px; cursor: pointer; color: #fff;
 }
+/* Das Flat-Theme von 1.6 setzt global .green { color … !important } – der Knopf heißt dort au-btn-go. */
+/* Knöpfe: das 1.6-Theme färbt .button dunkel mit eigener Schrift – hier wie im 1.7-Kern */
+.addon_updater-tool button.button {
+    display: inline-flex; align-items: center; gap: .35em; padding: .35em .8em; min-width: 0;
+    font: inherit; font-weight: 600; line-height: 1.4; cursor: pointer;
+    border: 1px solid var(--border); border-radius: var(--r); text-transform: none;
+}
+.addon_updater-tool button.button.toggler { background: var(--surface3); }
+.addon_updater-tool button.button.ico-save { color: #fff; border-color: transparent; }
+.addon_updater-tool button.button .fa { color: currentColor; }
+
 .addon_updater-tool .cp-code { font-family: var(--font-mono); background: var(--surface3); padding: .5rem; border-radius: var(--r); }
 
 /* Meldungen – Aufbau wie cp_alerts.css, Farben über die Tokens */
@@ -82,7 +91,11 @@
 .addon_updater-tool .alertbox_info    { background: var(--info-bg);    border-left-color: var(--info);    color: color-mix(in srgb, var(--info) 75%, var(--text)); }
 .addon_updater-tool .signal-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
 
+@media (max-width: 960px) {
+    .addon_updater-tool .md-hide { display: none; }
+}
 @media (max-width: 680px) {
+    .addon_updater-tool .sm-hide { display: none; }
     .addon_updater-tool .cp-setting-row { grid-template-columns: 1fr; }
     .addon_updater-tool .cp-setting-name { text-align: left; padding-top: 0; }
 }

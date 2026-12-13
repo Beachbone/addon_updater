@@ -8,17 +8,26 @@
 /* ── eigene Klassen (Präfix au-) ── */
 .addon_updater-tool .au-pad { padding: .7rem 1rem; }
 .addon_updater-tool .au-table-wrap { overflow-x: auto; position: relative; }
-.addon_updater-tool .au-sum { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .7rem; }
+.addon_updater-tool .au-sum { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; }
+.addon_updater-tool .au-output { margin: .7rem 1rem; }
 .addon_updater-tool .au-inline { display: inline-flex; align-items: center; gap: .3rem; margin-top: 0; margin-bottom: 0; }
 .addon_updater-tool .au-filter { display: inline-flex; align-items: center; gap: .3rem; }
 .addon_updater-tool .au-last { color: var(--text-dim); }
 .addon_updater-tool .au-ver { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.addon_updater-tool .au-note { color: var(--text-dim); margin-top: .2rem; }
+.addon_updater-tool .au-note { color: var(--text-dim); }
+.addon_updater-tool .au-dir { font-family: var(--font-mono); color: var(--text-dim); font-size: .9em; margin-top: .15rem; overflow-wrap: anywhere; }
+.addon_updater-tool .au-stat { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
+/* Fehlertext steht sonst in der Spalte „Quelle“, die unter 960px ausgeblendet ist. */
+.addon_updater-tool .au-narrow-only { display: none; }
+@media (max-width: 960px) { .addon_updater-tool .au-narrow-only { display: block; } }
+/* Unter 680px blendet der Kern die Versionsspalten aus (sm-hide); die Versionen stehen dann unter dem Namen. */
+.addon_updater-tool .au-small-only { display: none; }
+@media (max-width: 680px) { .addon_updater-tool .au-small-only { display: block; margin-top: .15rem; white-space: normal; } }
 .addon_updater-tool .au-note-err { color: color-mix(in srgb, var(--danger) 75%, var(--text)); margin-top: .2rem; }
 .addon_updater-tool .au-foot-note { color: var(--text-dim); line-height: 1.5; margin: 0; }
-.addon_updater-tool .au-output { margin-top: .7rem; }
 .addon_updater-tool .au-output pre { white-space: pre-wrap; max-height: 15rem; overflow: auto; }
-.addon_updater-tool input.au-input-url.au-input-url { width: 36rem; max-width: 100%; box-sizing: border-box; }
+.addon_updater-tool input.au-input-url.au-input-url,
+.addon_updater-tool select.au-select.au-select { width: 36rem; max-width: 100%; box-sizing: border-box; }
 
 /* Markierte Zeile als Randstreifen, keine Fläche (Kontrast des gedämpften Textes bleibt). */
 .addon_updater-tool tr.au-row-update td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
@@ -31,9 +40,13 @@
 
 /* ── begründete Ausnahmen an Kern-Klassen ── */
 
-/* cp-table setzt die erste Spalte in Mono und rechtsbündig (gedacht für Nummern);
-   hier steht dort der Verzeichnisname – linksbündig lesbarer. */
-.addon_updater-tool table.cp-table tbody tr td:first-child { text-align: left; }
+/* cp-table setzt die erste Spalte schmal, in Mono und rechtsbündig (für Nummern) und die letzte
+   rechtsbündig ohne Umbruch (für Knöpfe). Hier stehen vorn Modulname und Verzeichnis, hinten Status,
+   Knopf und Hinweistext untereinander – beides braucht normale Schrift und Umbruch. */
+.addon_updater-tool table.cp-table tbody tr td:first-child {
+    font-family: inherit; font-size: inherit; text-align: left; white-space: normal; width: auto;
+}
+.addon_updater-tool table.cp-table tbody tr td:last-child { text-align: left; white-space: normal; }
 
 /* cp-badge fehlt in älteren 1.7-DEV-Ständen; gleiche Werte wie im Kern. */
 .addon_updater-tool .cp-badge {
@@ -54,7 +67,8 @@
 .addon_updater-tool .cp-badge--stop  { color: color-mix(in srgb, var(--danger) 75%, var(--text)); }
 .addon_updater-tool .button.ico-save { background: color-mix(in srgb, var(--success) 65%, #000); }
 .addon_updater-tool .button.ico-save:hover { background: color-mix(in srgb, var(--success) 55%, #000); }
-.addon_updater-tool .btn-inline.green { background: color-mix(in srgb, var(--success) 65%, #000); }
+.addon_updater-tool .btn-inline.green,
+.addon_updater-tool .btn-inline.au-btn-go { background: color-mix(in srgb, var(--success) 65%, #000); }
 .addon_updater-tool .cp-pane-inlay a:not(.button):not(.btn-inline) { color: color-mix(in srgb, var(--accent) 55%, var(--text)); }
 .addon_updater-tool .cp-setting-hint { color: var(--text-dim); }
 .addon_updater-tool .cp-card-head,

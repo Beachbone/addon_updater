@@ -13,7 +13,7 @@
 $module_directory   = 'addon_updater';
 $module_name        = 'Addon Updater';
 $module_function    = 'tool,initialize';
-$module_version     = '0.3.0';
+$module_version     = '0.3.3';
 $module_status      = 'beta';
 $module_platform    = '1.6.0';
 $module_author      = 'Beach';
@@ -24,6 +24,12 @@ $module_description = 'Shows which installed modules have a newer version (core 
 
 /**
  * Version history
+ *
+ * 0.3.3 - table fits phones from 320px; update button readable under the 1.6 Flat theme
+ *
+ * 0.3.2 - versions under the name on phones; 1.6 button and select fixes
+ *
+ * 0.3.1 - slimmer module table: status, update button and address link stacked
  *
  * 0.3.0 - backend follows the design system "WBCE 1.7 Backend": cp-* components,
  *         colour tokens (fallback CSS for 1.6), Post/Redirect/Get, accessibility

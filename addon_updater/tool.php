@@ -272,8 +272,8 @@ if ($lastCheck === 0): ?>
 
 <div class="cp-card">
     <div class="cp-card-head"><h2 class="au-card-title"><i class="fa fa-cubes" aria-hidden="true"></i> <?= au_h($txt['CARD_MODULES']) ?></h2></div>
-    <div class="cp-card-body au-pad">
-        <p class="au-sum">
+    <div class="cp-card-body">
+        <p class="au-sum au-pad">
             <span class="cp-badge cp-badge--stop"><?= (int) $counts['update'] ?> <?= au_h($txt['SUM_update']) ?></span>
             <span class="cp-badge cp-badge--live"><?= (int) $counts['current'] ?> <?= au_h($txt['SUM_current']) ?></span>
             <span class="cp-badge cp-badge--draft"><?= (int) $counts['newer'] ?> <?= au_h($txt['SUM_newer']) ?></span>
@@ -284,13 +284,11 @@ if ($lastCheck === 0): ?>
         <table class="cp-table" id="au-table">
             <caption class="au-sr-only"><?= au_h($txt['TABLE_CAPTION']) ?></caption>
             <thead><tr>
-                <th scope="col"><?= au_h($txt['COL_DIR']) ?></th>
                 <th scope="col"><?= au_h($txt['COL_MODULE']) ?></th>
-                <th scope="col"><?= au_h($txt['COL_INSTALLED']) ?></th>
-                <th scope="col"><?= au_h($txt['COL_LATEST']) ?></th>
+                <th scope="col" class="md-hide"><?= au_h($txt['COL_SOURCE']) ?></th>
+                <th scope="col" class="sm-hide"><?= au_h($txt['COL_INSTALLED']) ?></th>
+                <th scope="col" class="sm-hide"><?= au_h($txt['COL_LATEST']) ?></th>
                 <th scope="col"><?= au_h($txt['COL_STATUS']) ?></th>
-                <th scope="col"><?= au_h($txt['COL_SOURCE']) ?></th>
-                <th scope="col"><span class="au-sr-only"><?= au_h($txt['COL_ACTIONS']) ?></span></th>
             </tr></thead>
             <tbody>
 <?php
@@ -301,36 +299,41 @@ foreach ($installed as $dir => $mod):
     $source = isset($r['source']) ? $r['source'] : 'none';
     $info   = isset($r['info_url']) ? (string) $r['info_url'] : '';
     $why    = ($status === 'update') ? AuUpdater::blockedReason($r) : '';
+    $canSet = $isAdmin && ($source === 'none' || $source === 'custom' || $status === 'error' || $why === 'UPD_INFO_ONLY');
 ?>
             <tr class="au-row<?= $status === 'update' ? ' au-row-update' : '' ?>">
-                <td><?= au_h($dir) ?></td>
-                <td><strong><?= au_h($mod['name']) ?></strong></td>
-                <td class="au-ver"><?= au_h($mod['version']) ?></td>
-                <td class="au-ver"><?= au_h(isset($r['latest']) && $r['latest'] !== '' ? $r['latest'] : '–') ?></td>
-                <td><span class="cp-badge cp-badge--<?= $badgeClass[isset($badgeClass[$status]) ? $status : 'unknown'] ?>"><?= au_h(isset($txt['ST_' . $status]) ? $txt['ST_' . $status] : $status) ?></span></td>
-                <td>
+                <td><strong><?= au_h($mod['name']) ?></strong><div class="au-dir"><?= au_h($dir) ?></div>
+                    <div class="au-small-only au-ver"><?= au_h($mod['version']) ?><?php if (isset($r['latest']) && $r['latest'] !== '' && $r['latest'] !== $mod['version']): ?> → <?= au_h($r['latest']) ?><?php endif ?></div></td>
+                <td class="md-hide">
                     <?= au_h(isset($txt['SRC_' . $source]) ? $txt['SRC_' . $source] : $source) ?>
                     <?php if ($info !== '' && preg_match('~^https://~', $info)): ?>
                         · <a href="<?= au_h($info) ?>" target="_blank" rel="noopener noreferrer"><?= au_h($txt['LINK_DETAILS']) ?><span class="au-sr-only"> <?= au_h($mod['name']) ?></span></a>
                     <?php endif ?>
-                    <?php if ($isAdmin && ($source === 'none' || $source === 'custom' || $status === 'error' || $why === 'UPD_INFO_ONLY')): ?>
-                        · <a href="<?= au_h($toolUrl . '&src=' . rawurlencode($dir)) ?>#au-source"><?= au_h($source === 'custom' ? $txt['LINK_EDIT_SOURCE'] : $txt['LINK_SET_SOURCE']) ?><span class="au-sr-only"> <?= au_h($mod['name']) ?></span></a>
-                    <?php endif ?>
                     <?php if (!empty($r['error'])): ?><div class="au-note-err"><?= au_h($r['error']) ?></div><?php endif ?>
-                    <?php if ($why !== ''): ?><div class="au-note"><?= au_h($txt[$why]) ?></div><?php endif ?>
                 </td>
+                <td class="au-ver sm-hide"><?= au_h($mod['version']) ?></td>
+                <td class="au-ver sm-hide"><?= au_h(isset($r['latest']) && $r['latest'] !== '' ? $r['latest'] : '–') ?></td>
                 <td>
-                <?php if ($status === 'update' && $isAdmin && $why === ''):
-                    $confirm = sprintf($txt['CONFIRM_UPDATE'], $mod['name'], $mod['version'], $r['latest'])
-                             . "\n\n" . $txt['CONFIRM_BACKUP']
-                             . (($source === 'core' && $isWbce17) ? "\n\n" . $txt['CONFIRM_CORE_DEV'] : '');
-                ?>
-                    <form method="post" action="<?= au_h($toolUrl) ?>" class="au-inline" data-confirm="<?= au_h($confirm) ?>"><?= $ftan ?>
-                        <input type="hidden" name="action" value="update">
-                        <input type="hidden" name="directory" value="<?= au_h($dir) ?>">
-                        <button type="submit" class="btn-inline green"><i class="fa fa-download" aria-hidden="true"></i> <?= au_h($txt['BTN_UPDATE']) ?><span class="au-sr-only"> <?= au_h($mod['name']) ?></span></button>
-                    </form>
-                <?php endif ?>
+                    <div class="au-stat">
+                    <span class="cp-badge cp-badge--<?= $badgeClass[isset($badgeClass[$status]) ? $status : 'unknown'] ?>"><?= au_h(isset($txt['ST_' . $status]) ? $txt['ST_' . $status] : $status) ?></span>
+                    <?php if ($status === 'update' && $isAdmin && $why === ''):
+                        $confirm = sprintf($txt['CONFIRM_UPDATE'], $mod['name'], $mod['version'], $r['latest'])
+                                 . "\n\n" . $txt['CONFIRM_BACKUP']
+                                 . (($source === 'core' && $isWbce17) ? "\n\n" . $txt['CONFIRM_CORE_DEV'] : '');
+                    ?>
+                        <form method="post" action="<?= au_h($toolUrl) ?>" class="au-inline" data-confirm="<?= au_h($confirm) ?>"><?= $ftan ?>
+                            <input type="hidden" name="action" value="update">
+                            <input type="hidden" name="directory" value="<?= au_h($dir) ?>">
+                            <button type="submit" class="btn-inline <?= $isWbce17 ? 'green' : 'au-btn-go' ?>"><i class="fa fa-download" aria-hidden="true"></i> <?= au_h($txt['BTN_UPDATE']) ?><span class="au-sr-only"> <?= au_h($mod['name']) ?></span></button>
+                        </form>
+                    <?php elseif ($why !== ''): ?>
+                        <span class="au-note"><?= au_h($txt[$why]) ?></span>
+                    <?php endif ?>
+                    <?php if ($canSet): ?>
+                        <a href="<?= au_h($toolUrl . '&src=' . rawurlencode($dir)) ?>#au-source"><?= au_h($source === 'custom' ? $txt['LINK_EDIT_SOURCE'] : $txt['LINK_SET_SOURCE']) ?><span class="au-sr-only"> <?= au_h($mod['name']) ?></span></a>
+                    <?php endif ?>
+                    <?php if (!empty($r['error'])): ?><span class="au-note-err au-narrow-only"><?= au_h($r['error']) ?></span><?php endif ?>
+                    </div>
                 </td>
             </tr>
 <?php endforeach ?>
@@ -360,7 +363,7 @@ foreach ($installed as $dir => $mod):
         <div class="cp-setting-row">
             <div class="cp-setting-name"><label for="au-src-dir"><?= au_h($txt['LBL_MODULE']) ?></label></div>
             <div class="cp-setting-value">
-                <select name="directory" id="au-src-dir">
+                <select name="directory" id="au-src-dir" class="au-select au-select">
                 <?php foreach ($names as $dir => $name): ?>
                     <option value="<?= au_h($dir) ?>"<?= $dir === $srcDir ? ' selected' : '' ?>><?= au_h($name . ' (' . $dir . ')') ?></option>
                 <?php endforeach ?>
