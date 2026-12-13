@@ -13,7 +13,7 @@
 $module_directory   = 'addon_updater';
 $module_name        = 'Addon Updater';
 $module_function    = 'tool,initialize';
-$module_version     = '0.2.2';
+$module_version     = '0.2.3';
 $module_status      = 'beta';
 $module_platform    = '1.6.0';
 $module_author      = 'Beach';
@@ -24,6 +24,8 @@ $module_description = 'Shows which installed modules have a newer version (core 
 
 /**
  * Version history
+ *
+ * 0.2.3 - card view: status and update button stacked
  *
  * 0.2.2 - initialize.php without call_user_func() (CodeVet warning in WBCE 1.7)
  *

@@ -235,7 +235,7 @@ table.au-table tr.st-update td{background:#fdecea}
 .au-errtxt{font-size:12px;color:#b3261e}
 .au-url{display:flex;gap:6px;margin-top:4px}.au-url input[type=text]{flex:1;min-width:180px}
 .au-note{font-size:12px;color:#666;margin-top:14px;line-height:1.5}
-.au-upd{margin-top:6px}.au-upd button{font-weight:600}
+.au-stat{display:flex;flex-direction:column;align-items:flex-start}.au-upd{margin-top:6px}.au-upd button{font-weight:600}
 .au-hint{font-size:11px;color:#757575;margin-top:4px;max-width:180px}
 .au-scroll{overflow-x:auto}
 @media (max-width:700px){
@@ -246,7 +246,6 @@ table.au-table tr.st-update td{background:#fdecea}
  table.au-table td[data-label]{display:flex;gap:10px;align-items:flex-start}
  table.au-table td[data-label]::before{content:attr(data-label);flex:0 0 92px;color:#757575;font-size:12px;padding-top:2px}
  table.au-table td.au-c-mod{font-weight:600;padding-bottom:6px}
- .au-upd{margin-top:0;margin-left:6px;display:inline-block}
  .au-url{flex-wrap:wrap}
 }
 .au-out{margin:0 0 10px}.au-out pre{white-space:pre-wrap;max-height:240px;overflow:auto;background:#f5f5f5;padding:8px;font-size:12px}
@@ -303,7 +302,7 @@ table.au-table tr.st-update td{background:#fdecea}
     <td class="au-c-mod"><?= au_h($mod['name']) ?><br><span class="au-dir"><?= au_h($dir) ?></span></td>
     <td data-label="<?= au_h($txt['COL_INSTALLED']) ?>"><?= au_h($mod['version']) ?></td>
     <td data-label="<?= au_h($txt['COL_LATEST']) ?>"><?= au_h(isset($r['latest']) && $r['latest'] !== '' ? $r['latest'] : '–') ?></td>
-    <td data-label="<?= au_h($txt['COL_STATUS']) ?>"><span class="au-pill <?= au_h($status) ?>"><?= au_h(isset($txt['ST_' . $status]) ? $txt['ST_' . $status] : $status) ?></span>
+    <td data-label="<?= au_h($txt['COL_STATUS']) ?>"><div class="au-stat"><span class="au-pill <?= au_h($status) ?>"><?= au_h(isset($txt['ST_' . $status]) ? $txt['ST_' . $status] : $status) ?></span>
     <?php if ($status === 'update' && $isAdmin):
         $why = AuUpdater::blockedReason($r);
         if ($why === ''):
@@ -320,7 +319,7 @@ table.au-table tr.st-update td{background:#fdecea}
         <div class="au-hint"><?= au_h($txt[$why]) ?></div>
         <?php endif ?>
     <?php endif ?>
-    </td>
+    </div></td>
     <td class="au-src" data-label="<?= au_h($txt['COL_SOURCE']) ?>"><div>
         <?= au_h(isset($txt['SRC_' . $source]) ? $txt['SRC_' . $source] : $source) ?>
         <?php if ($info !== '' && preg_match('~^https://~', $info)): ?>
