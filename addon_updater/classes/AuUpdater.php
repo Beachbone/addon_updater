@@ -494,7 +494,8 @@ class AuUpdater
     public static function install17($package, $dir)
     {
         global $SIGNAL;
-        $out = array('ok' => false, 'messages' => array(), 'output' => '');
+        // 'staged' = the core accepted the package; before that nothing was changed
+        $out = array('ok' => false, 'staged' => false, 'messages' => array(), 'output' => '');
         $service = new AddonService();
         $signals = $service->stageFromZip($package, true);
         $staged  = null;
@@ -512,6 +513,7 @@ class AuUpdater
             $out['messages'][] = 'staged folder "' . $staged . '" does not match "' . $dir . '"';
             return $out;
         }
+        $out['staged'] = true;
         $ok = true;
         foreach ($service->installFromStaged($staged, 'module') as $s) {
             if (!empty($s['raw'])) {

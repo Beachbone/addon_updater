@@ -182,6 +182,11 @@ if ($action !== '') {
                             $errors[] = $au_m;
                         }
                         AuUpdater::invalidateOpcache(WB_PATH . '/modules/' . $au_dir);
+                        if (!$au_res['staged']) {
+                            // refused before anything was copied (e.g. CodeVet): the backup is not needed
+                            @unlink($au_backup['file']);
+                            $au_backupRel = '';
+                        }
                     } else {
                         // WBCE 1.6: steps of admin/modules/install.php
                         $au_stage = AuUpdater::stage16($au_prep['package']);   // precheck may stop here (core error page)
@@ -214,7 +219,9 @@ if ($action !== '') {
                         $au_done++;
                         $messages[] = sprintf($txt['MSG_UPDATED'], $au_dir, $au_from, $au_prep['to']);
                     }
-                    $messages[] = sprintf($txt['MSG_BACKUP'], $au_backupRel);
+                    if ($au_backupRel !== '') {
+                        $messages[] = sprintf($txt['MSG_BACKUP'], $au_backupRel);
+                    }
                     $au_checker = new AuChecker();
                     $au_checker->runOne($au_dir);
                     $au_output = trim(strip_tags($au_output));

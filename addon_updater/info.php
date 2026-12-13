@@ -13,7 +13,7 @@
 $module_directory   = 'addon_updater';
 $module_name        = 'Addon Updater';
 $module_function    = 'tool,initialize';
-$module_version     = '0.4.2';
+$module_version     = '0.4.3';
 $module_status      = 'beta';
 $module_platform    = '1.6.0';
 $module_author      = 'Beach';
@@ -24,6 +24,8 @@ $module_description = 'Shows which installed modules have a newer version (core 
 
 /**
  * Version history
+ *
+ * 0.4.3 - no leftover backup when the core refuses a package before copying (e.g. CodeVet)
  *
  * 0.4.2 - restore a backup from the tool; AOR entries without a ZIP get no update button;
  *         singular in the summary; no floating badge on the tool page; larger badges on 1.6
