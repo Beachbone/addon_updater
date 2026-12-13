@@ -93,92 +93,123 @@ if ($action !== '') {
                 break;
 
             case 'update':
+            case 'update_all':
                 // Runs in global scope on purpose: the module's upgrade.php
                 // (WBCE 1.6 path) expects $database, $admin … as globals.
                 // Variables get an $au_ prefix so upgrade.php cannot clobber them.
-                $au_dir       = isset($_POST['directory']) ? (string) $_POST['directory'] : '';
                 $au_installed = AuDb::installedModules();
                 $au_rows      = AuDb::all();
-                $au_row       = isset($au_rows[$au_dir]) ? $au_rows[$au_dir] : null;
-                if (!isset($au_installed[$au_dir]) || $au_row === null) {
-                    $errors[] = $txt['ERR_UNKNOWN_MODULE'];
-                    break;
+                $au_list      = array();
+                $au_all       = ($action === 'update_all');
+                if (!$au_all) {
+                    $au_list[] = isset($_POST['directory']) ? (string) $_POST['directory'] : '';
+                } else {
+                    foreach ($au_rows as $au_d => $au_r) {
+                        if (isset($au_installed[$au_d]) && $au_r['status'] === 'update' && AuUpdater::blockedReason($au_r) === '') {
+                            $au_list[] = $au_d;
+                        }
+                    }
+                    sort($au_list);
+                    // this module last: the run goes on with the code already loaded
+                    if (($au_k = array_search('addon_updater', $au_list, true)) !== false) {
+                        unset($au_list[$au_k]);
+                        $au_list[] = 'addon_updater';
+                    }
+                    if (!$au_list) {
+                        $errors[] = $txt['ERR_NOTHING'];
+                    }
                 }
-                if (($au_why = AuUpdater::blockedReason($au_row)) !== '') {
-                    $errors[] = $au_dir . ': ' . $txt[$au_why];
-                    break;
-                }
-                if ((int) AuDb::meta('updating', 0) > time() - 600) {
+                if ($au_list && (int) AuDb::meta('updating', 0) > time() - 600) {
                     $errors[] = $txt['ERR_BUSY'];
                     break;
                 }
-                AuDb::setMeta('updating', time());
-                if (function_exists('set_time_limit')) {
-                    @set_time_limit(300);
-                }
-                $au_from = $au_installed[$au_dir]['version'];
-
-                $au_prep = AuUpdater::prepare($au_dir, $au_row, $au_from);
-                if (isset($au_prep['error'])) {
-                    AuDb::setMeta('updating', 0);
-                    $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_prep['error']);
-                    break;
-                }
-                $au_backup = AuUpdater::backup($au_dir, $au_from);
-                if (isset($au_backup['error'])) {
-                    @unlink($au_prep['package']);
-                    AuDb::setMeta('updating', 0);
-                    $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_backup['error']);
-                    break;
-                }
-                $au_backupRel = substr($au_backup['file'], strlen(WB_PATH) + 1);
-                $au_output    = '';
-                $au_ok        = false;
-
-                if (AuUpdater::isWbce17() && class_exists('AddonService') && method_exists('AddonService', 'stageFromZip')) {
-                    // WBCE 1.7: the core does the rest (CodeVet, precheck, copy, DB, upgrade.php)
-                    $au_res = AuUpdater::install17($au_prep['package'], $au_dir);
-                    $au_ok  = $au_res['ok'];
-                    $au_output = $au_res['output'];
-                    foreach ($au_res['messages'] as $au_m) {
-                        $errors[] = $au_m;
+                $au_outputs = array();
+                $au_done    = 0;
+                foreach ($au_list as $au_dir) {
+                    $au_row = isset($au_rows[$au_dir]) ? $au_rows[$au_dir] : null;
+                    if (!isset($au_installed[$au_dir]) || $au_row === null) {
+                        $errors[] = $txt['ERR_UNKNOWN_MODULE'];
+                        continue;
                     }
-                    AuUpdater::invalidateOpcache(WB_PATH . '/modules/' . $au_dir);
-                } else {
-                    // WBCE 1.6: steps of admin/modules/install.php
-                    $au_stage = AuUpdater::stage16($au_prep['package']);   // precheck may stop here (core error page)
-                    if (isset($au_stage['error'])) {
-                        $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_stage['error']);
-                    } elseif (($au_err = AuUpdater::copy16($au_prep['package'], $au_dir, $au_backup['file'])) !== '') {
-                        $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_err);
-                        AuUpdater::cleanup16();
-                    } else {
-                        // DB entry from the staged copy (as the core does, avoids opcache issues)
-                        upgrade_module($au_stage['stage'], false);
-                        AuUpdater::cleanup16();
-                        if (is_file(WB_PATH . '/modules/' . $au_dir . '/upgrade.php')) {
-                            ob_start();
-                            try {
-                                require WB_PATH . '/modules/' . $au_dir . '/upgrade.php';
-                            } catch (Throwable $au_e) {
-                                $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, 'upgrade.php: ' . $au_e->getMessage());
-                            }
-                            $au_output = (string) ob_get_clean();
+                    if (($au_why = AuUpdater::blockedReason($au_row)) !== '') {
+                        $errors[] = $au_dir . ': ' . $txt[$au_why];
+                        continue;
+                    }
+                    AuDb::setMeta('updating', time());
+                    if (function_exists('set_time_limit')) {
+                        @set_time_limit(300);
+                    }
+                    $au_from = $au_installed[$au_dir]['version'];
+
+                    $au_prep = AuUpdater::prepare($au_dir, $au_row, $au_from);
+                    if (isset($au_prep['error'])) {
+                        $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_prep['error']);
+                        continue;
+                    }
+                    $au_backup = AuUpdater::backup($au_dir, $au_from);
+                    if (isset($au_backup['error'])) {
+                        @unlink($au_prep['package']);
+                        $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_backup['error']);
+                        continue;
+                    }
+                    $au_backupRel = substr($au_backup['file'], strlen(WB_PATH) + 1);
+                    $au_output    = '';
+                    $au_ok        = false;
+
+                    if (AuUpdater::isWbce17() && class_exists('AddonService') && method_exists('AddonService', 'stageFromZip')) {
+                        // WBCE 1.7: the core does the rest (CodeVet, precheck, copy, DB, upgrade.php)
+                        $au_res = AuUpdater::install17($au_prep['package'], $au_dir);
+                        $au_ok  = $au_res['ok'];
+                        $au_output = $au_res['output'];
+                        foreach ($au_res['messages'] as $au_m) {
+                            $errors[] = $au_m;
                         }
-                        $au_ok = true;
+                        AuUpdater::invalidateOpcache(WB_PATH . '/modules/' . $au_dir);
+                    } else {
+                        // WBCE 1.6: steps of admin/modules/install.php
+                        $au_stage = AuUpdater::stage16($au_prep['package']);   // precheck may stop here (core error page)
+                        if (isset($au_stage['error'])) {
+                            $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_stage['error']);
+                        } elseif (($au_err = AuUpdater::copy16($au_prep['package'], $au_dir, $au_backup['file'])) !== '') {
+                            $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, $au_err);
+                            AuUpdater::cleanup16();
+                        } else {
+                            // DB entry from the staged copy (as the core does, avoids opcache issues)
+                            upgrade_module($au_stage['stage'], false);
+                            AuUpdater::cleanup16();
+                            if (is_file(WB_PATH . '/modules/' . $au_dir . '/upgrade.php')) {
+                                ob_start();
+                                try {
+                                    require WB_PATH . '/modules/' . $au_dir . '/upgrade.php';
+                                } catch (Throwable $au_e) {
+                                    $errors[] = sprintf($txt['ERR_UPDATE'], $au_dir, 'upgrade.php: ' . $au_e->getMessage());
+                                }
+                                $au_output = (string) ob_get_clean();
+                            }
+                            AuUpdater::invalidateOpcache(WB_PATH . '/modules/' . $au_dir);
+                            $au_ok = true;
+                        }
+                    }
+                    @unlink($au_prep['package']);
+
+                    $txt = au_lang();   // in case upgrade.php used the same names
+                    if ($au_ok) {
+                        $au_done++;
+                        $messages[] = sprintf($txt['MSG_UPDATED'], $au_dir, $au_from, $au_prep['to']);
+                    }
+                    $messages[] = sprintf($txt['MSG_BACKUP'], $au_backupRel);
+                    $au_checker = new AuChecker();
+                    $au_checker->runOne($au_dir);
+                    $au_output = trim(strip_tags($au_output));
+                    if ($au_output !== '') {
+                        $au_outputs[] = '── ' . $au_dir . " ──\n" . $au_output;
                     }
                 }
-                @unlink($au_prep['package']);
                 AuDb::setMeta('updating', 0);
-
-                $txt = au_lang();   // in case upgrade.php used the same names
-                if ($au_ok) {
-                    $messages[] = sprintf($txt['MSG_UPDATED'], $au_dir, $au_from, $au_prep['to']);
+                if ($au_all && count($au_list) > 1) {
+                    array_unshift($messages, sprintf($txt['MSG_UPDATED_ALL'], $au_done, count($au_list)));
                 }
-                $messages[] = sprintf($txt['MSG_BACKUP'], $au_backupRel);
-                $au_checker = new AuChecker();
-                $au_checker->runOne($au_dir);
-                $updateOutput = trim(strip_tags($au_output));
+                $updateOutput = implode("\n\n", $au_outputs);
                 break;
         }
     }
@@ -211,6 +242,15 @@ $counts    = array('update' => 0, 'current' => 0, 'newer' => 0, 'unknown' => 0, 
 foreach ($installed as $dir => $mod) {
     $st = isset($rows[$dir]) ? $rows[$dir]['status'] : 'unknown';
     $counts[isset($counts[$st]) ? $st : 'unknown']++;
+}
+// what "update all" would do: modules with an update and a download source
+$updatable = array();
+$anyCore   = false;
+foreach ($installed as $dir => $mod) {
+    if (isset($rows[$dir]) && $rows[$dir]['status'] === 'update' && AuUpdater::blockedReason($rows[$dir]) === '') {
+        $updatable[] = $mod['name'];
+        $anyCore = $anyCore || $rows[$dir]['source'] === 'core';
+    }
 }
 // updates first, then problems, then the rest; alphabetical inside
 $order = array('update' => 0, 'error' => 1, 'unknown' => 2, 'newer' => 3, 'current' => 4);
@@ -267,7 +307,16 @@ if ($lastCheck === 0): ?>
     </form>
 <?php endif ?>
     <label class="au-filter"><input type="checkbox" id="au-only-updates"> <?= au_h($txt['ONLY_UPDATES']) ?></label>
-    <span class="pull-right au-last"><?= au_h($txt['LAST_CHECK']) ?>: <strong><?= au_h($fmtTime($lastCheck)) ?></strong></span>
+<?php if ($isAdmin && count($updatable) > 1):
+    $confirmAll = sprintf($txt['CONFIRM_ALL'], count($updatable)) . "\n\n– " . implode("\n– ", $updatable)
+                . "\n\n" . $txt['CONFIRM_ALL_BACKUP']
+                . (($anyCore && $isWbce17) ? "\n\n" . $txt['CONFIRM_CORE_DEV'] : '');
+?>
+    <form method="post" action="<?= au_h($toolUrl) ?>" class="au-inline pull-right" data-confirm="<?= au_h($confirmAll) ?>"><?= $ftan ?>
+        <input type="hidden" name="action" value="update_all">
+        <button type="submit" class="button ico-save"><i class="fa fa-download" aria-hidden="true"></i> <?= au_h(sprintf($txt['BTN_UPDATE_ALL'], count($updatable))) ?></button>
+    </form>
+<?php endif ?>
 </div>
 
 <div class="cp-card">
@@ -279,6 +328,7 @@ if ($lastCheck === 0): ?>
             <span class="cp-badge cp-badge--draft"><?= (int) $counts['newer'] ?> <?= au_h($txt['SUM_newer']) ?></span>
             <span class="cp-badge cp-badge--muted"><?= (int) $counts['unknown'] ?> <?= au_h($txt['SUM_unknown']) ?></span>
             <?php if ($counts['error']): ?><span class="cp-badge cp-badge--warn"><?= (int) $counts['error'] ?> <?= au_h($txt['SUM_error']) ?></span><?php endif ?>
+            <span class="au-last"><?= au_h($txt['LAST_CHECK']) ?>: <strong><?= au_h($fmtTime($lastCheck)) ?></strong></span>
         </p>
         <div class="au-table-wrap">
         <table class="cp-table" id="au-table">

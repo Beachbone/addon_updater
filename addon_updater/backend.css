@@ -8,11 +8,11 @@
 /* ── eigene Klassen (Präfix au-) ── */
 .addon_updater-tool .au-pad { padding: .7rem 1rem; }
 .addon_updater-tool .au-table-wrap { overflow-x: auto; position: relative; }
-.addon_updater-tool .au-sum { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; }
+.addon_updater-tool .au-sum { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0; }
 .addon_updater-tool .au-output { margin: .7rem 1rem; }
 .addon_updater-tool .au-inline { display: inline-flex; align-items: center; gap: .3rem; margin-top: 0; margin-bottom: 0; }
 .addon_updater-tool .au-filter { display: inline-flex; align-items: center; gap: .3rem; }
-.addon_updater-tool .au-last { color: var(--text-dim); }
+.addon_updater-tool .au-last { color: var(--text-dim); margin-left: auto; }
 .addon_updater-tool .au-ver { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .addon_updater-tool .au-note { color: var(--text-dim); }
 .addon_updater-tool .au-dir { font-family: var(--font-mono); color: var(--text-dim); font-size: .9em; margin-top: .15rem; overflow-wrap: anywhere; }

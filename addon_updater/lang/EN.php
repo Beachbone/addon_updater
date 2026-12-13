@@ -56,7 +56,12 @@ return array(
     'CARD_SOURCE'        => 'Custom check address',
     'LBL_MODULE'         => 'Module',
     'LBL_URL'            => 'Address',
-    'HINT_URL'           => 'Direct link to the module\'s info.php, a GitHub repository (latest release) or a ZIP file. The Update button needs a repository or a ZIP. Clear the field and save to go back to the automatic source.',
+    'HINT_URL'           => 'Direct link to the module\'s info.php, a GitHub repository (latest release) or a ZIP file. Updates work with a repository, a ZIP or an info.php on GitHub (github.com/…/blob/<branch>/…/info.php); other info.php addresses only tell the version. Clear the field and save to go back to the automatic source.',
     'LINK_SET_SOURCE'    => 'Set address',
     'LINK_EDIT_SOURCE'   => 'Change address',
+    'BTN_UPDATE_ALL'     => 'Update all (%d)',
+    'CONFIRM_ALL'        => 'Update %d modules?',
+    'CONFIRM_ALL_BACKUP' => 'Each module folder is backed up first. This can take a few minutes, please keep the page open.',
+    'MSG_UPDATED_ALL'    => '%1$d of %2$d modules updated.',
+    'ERR_NOTHING'        => 'There is nothing to update.',
 );

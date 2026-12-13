@@ -339,6 +339,32 @@ class AuChecker
         return $info;
     }
 
+    /**
+     * A link to an info.php inside a GitHub repository:
+     *   https://github.com/<owner>/<repo>/blob/<ref>/<path>/info.php
+     *   https://raw.githubusercontent.com/<owner>/<repo>/<ref>/<path>/info.php
+     *   (also .../refs/heads/<ref>/...). The ref is a single segment.
+     * @return array|null owner, repo, ref, folder ('' = repo root), raw (URL), page (URL)
+     */
+    public static function githubInfoLink($url)
+    {
+        $seg = '[A-Za-z0-9_.\-]+';
+        if (preg_match('~^https://github\.com/(' . $seg . ')/(' . $seg . ')/blob/(' . $seg . ')/((?:' . $seg . '/)*)info\.php$~', $url, $m)
+            || preg_match('~^https://raw\.githubusercontent\.com/(' . $seg . ')/(' . $seg . ')/(?:refs/heads/)?(' . $seg . ')/((?:' . $seg . '/)*)info\.php$~', $url, $m)) {
+            $folder = rtrim($m[4], '/');
+            $path   = ($folder === '' ? '' : $folder . '/') . 'info.php';
+            return array(
+                'owner'  => $m[1],
+                'repo'   => $m[2],
+                'ref'    => $m[3],
+                'folder' => $folder,
+                'raw'    => 'https://raw.githubusercontent.com/' . $m[1] . '/' . $m[2] . '/' . $m[3] . '/' . $path,
+                'page'   => 'https://github.com/' . $m[1] . '/' . $m[2] . '/blob/' . $m[3] . '/' . $path,
+            );
+        }
+        return null;
+    }
+
     private function checkCustom($dir, $url)
     {
         $out = array('source' => 'custom', 'source_ref' => $url, 'info_url' => $url, 'latest' => '', 'error' => '');
@@ -379,6 +405,15 @@ class AuChecker
                 $out['error'] = $info['_error'];
                 return $out;
             }
+        } elseif (($gh = self::githubInfoLink($url)) !== null) {
+            // info.php in a GitHub repository: read the raw file, the update takes the branch ZIP
+            $out['info_url'] = $gh['page'];
+            $r = AuHttp::get($gh['raw'], 524288);
+            if ($r['error'] !== '') {
+                $out['error'] = $r['error'] . ' (private repository?)';
+                return $out;
+            }
+            $info = AuInfo::parse($r['body']);
         } else {
             $r = AuHttp::get($url, 524288);
             if ($r['error'] !== '') {

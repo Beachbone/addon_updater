@@ -34,6 +34,7 @@
     padding: .4rem 0 .6rem; margin-bottom: .6rem; border-bottom: 1px solid var(--border);
 }
 .addon_updater-tool .cp-toolbar .pull-right { margin-left: auto; }
+.addon_updater-tool .cp-toolbar .pull-right ~ .pull-right { margin-left: 0; }
 .addon_updater-tool .cp-card { border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 1rem; background: var(--surface); }
 .addon_updater-tool .cp-card-head {
     display: flex; align-items: center; gap: .6rem; padding: .55rem 1rem;

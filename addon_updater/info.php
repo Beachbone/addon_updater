@@ -13,7 +13,7 @@
 $module_directory   = 'addon_updater';
 $module_name        = 'Addon Updater';
 $module_function    = 'tool,initialize';
-$module_version     = '0.3.3';
+$module_version     = '0.4.1';
 $module_status      = 'beta';
 $module_platform    = '1.6.0';
 $module_author      = 'Beach';
@@ -24,6 +24,11 @@ $module_description = 'Shows which installed modules have a newer version (core 
 
 /**
  * Version history
+ *
+ * 0.4.1 - "Update all" right in the toolbar, last check moved to the summary
+ *
+ * 0.4.0 - "Update all" button; a link to an info.php on GitHub is enough for updates
+ *         (branch ZIP, module = folder of that info.php)
  *
  * 0.3.3 - table fits phones from 320px; update button readable under the 1.6 Flat theme
  *

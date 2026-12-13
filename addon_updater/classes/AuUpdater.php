@@ -64,7 +64,8 @@ class AuUpdater
         }
         if ($row['source'] === 'custom') {
             $url = (string) $row['source_ref'];
-            if (!preg_match('~\.zip(\?.*)?$~i', $url) && !preg_match('~^https://github\.com/[^/]+/[^/]+/?$~i', $url)) {
+            if (!preg_match('~\.zip(\?.*)?$~i', $url) && !preg_match('~^https://github\.com/[^/]+/[^/]+/?$~i', $url)
+                && AuChecker::githubInfoLink($url) === null) {
                 return 'UPD_INFO_ONLY';
             }
         }
@@ -182,6 +183,14 @@ class AuUpdater
             }
             if (preg_match('~\.zip(\?.*)?$~i', $ref)) {
                 return self::fetchZip($ref);
+            }
+            if (($gh = AuChecker::githubInfoLink($ref)) !== null) {
+                // ZIP of the branch/tag; the module is the folder that holds the linked info.php
+                $src = self::fetchZip('https://codeload.github.com/' . $gh['owner'] . '/' . $gh['repo'] . '/zip/' . rawurlencode($gh['ref']));
+                if (!isset($src['error'])) {
+                    $src['prefix'] = '*/' . ($gh['folder'] === '' ? '' : $gh['folder'] . '/');
+                }
+                return $src;
             }
             return array('error' => 'this address only tells the version, it offers no download');
         }

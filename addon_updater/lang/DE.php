@@ -56,7 +56,12 @@ return array(
     'CARD_SOURCE'        => 'Eigene Prüfadresse',
     'LBL_MODULE'         => 'Modul',
     'LBL_URL'            => 'Adresse',
-    'HINT_URL'           => 'Direkter Link auf die info.php des Moduls, ein GitHub-Repository (neuestes Release) oder eine ZIP-Datei. Für den Knopf „Aktualisieren“ braucht es ein Repository oder eine ZIP. Feld leeren und speichern = wieder automatische Quelle.',
+    'HINT_URL'           => 'Direkter Link auf die info.php des Moduls, ein GitHub-Repository (neuestes Release) oder eine ZIP-Datei. Aktualisieren lässt sich über ein Repository, eine ZIP oder eine info.php auf GitHub (github.com/…/blob/<Zweig>/…/info.php); andere info.php-Adressen liefern nur die Version. Feld leeren und speichern = wieder automatische Quelle.',
     'LINK_SET_SOURCE'    => 'Adresse eintragen',
     'LINK_EDIT_SOURCE'   => 'Adresse ändern',
+    'BTN_UPDATE_ALL'     => 'Alle aktualisieren (%d)',
+    'CONFIRM_ALL'        => '%d Module aktualisieren?',
+    'CONFIRM_ALL_BACKUP' => 'Jeder Modulordner wird vorher gesichert. Das kann einige Minuten dauern – Seite bitte nicht schließen.',
+    'MSG_UPDATED_ALL'    => '%1$d von %2$d Modulen aktualisiert.',
+    'ERR_NOTHING'        => 'Es gibt nichts zu aktualisieren.',
 );
