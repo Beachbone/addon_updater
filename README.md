@@ -13,7 +13,8 @@ Interim solution until the new Add-On Repository (AOR) brings its own update sou
    ZIP file (only its `info.php` is read). Private repositories cannot be read.
 2. **WBCE core**: modules that ship with WBCE are checked against `info.php` in
    `WBCE/WBCE_CMS` on GitHub, branch `main` (WBCE 1.6) or `1.7.0` (WBCE 1.7).
-   Override with `define('ADDON_UPDATER_CORE_REF', '...')` in config.php.
+   Another branch can be set in the tool (card *Settings*); the constant
+   `ADDON_UPDATER_CORE_REF` in config.php still works, the setting wins.
 3. **AOR**: matched once per installed module — name against the AOR overview,
    confirmed by the ZIP file name on the item page; only if that is unclear the
    ZIP is downloaded and its `info.php` read. Later checks need one request

@@ -27,14 +27,44 @@ class AuChecker
     private $aor = null;           // item id => [title, version]
     private $aorError = '';
 
-    /** Branch in the WBCE repository that matches the running WBCE line. */
+    /**
+     * Branch in the WBCE repository the core modules are checked against.
+     * Order: setting in the tool, ADDON_UPDATER_CORE_REF in config.php,
+     * then the branch that matches the running WBCE line.
+     */
     public static function coreRef()
     {
-        if (defined('ADDON_UPDATER_CORE_REF')) {
-            return ADDON_UPDATER_CORE_REF;
+        $set = (string) AuDb::meta('core_ref', '');
+        if ($set !== '') {
+            return $set;
         }
+        if (defined('ADDON_UPDATER_CORE_REF') && ADDON_UPDATER_CORE_REF !== '') {
+            return (string) ADDON_UPDATER_CORE_REF;
+        }
+        return self::coreRefAuto();
+    }
+
+    /** Branch that matches the running WBCE line: '1.7.0' for 1.7.x, else 'main'. */
+    public static function coreRefAuto()
+    {
         $v = defined('WBCE_VERSION') ? WBCE_VERSION : (defined('NEW_WBCE_VERSION') ? NEW_WBCE_VERSION : '1.6');
         return version_compare(self::normVersion($v), '1.7', '>=') ? '1.7.0' : 'main';
+    }
+
+    /** Valid branch name for the setting (no slash: the download link takes a plain name). */
+    public static function validRef($ref)
+    {
+        return (bool) preg_match('~^[A-Za-z0-9._-]{1,100}$~', $ref) && strpos($ref, '..') === false;
+    }
+
+    /** '' if the branch exists in the WBCE repository, otherwise the reason. */
+    public static function checkCoreRef($ref)
+    {
+        list($b, $err) = AuHttp::getJson('https://api.github.com/repos/' . self::CORE_REPO . '/branches/' . rawurlencode($ref));
+        if ($b === null || empty($b['name'])) {
+            return $err !== '' ? $err : 'not found';
+        }
+        return '';
     }
 
     public static function normVersion($v)

@@ -92,6 +92,23 @@ if ($action !== '') {
                 $messages[] = sprintf($txt['MSG_SOURCE_SAVED'], $dir);
                 break;
 
+            case 'save_core_ref':
+                $ref = trim(isset($_POST['core_ref']) ? (string) $_POST['core_ref'] : '');
+                if ($ref !== '' && !AuChecker::validRef($ref)) {
+                    $errors[] = $txt['ERR_CORE_REF'] . ' ' . $txt['ERR_CORE_REF_NAME'];
+                    break;
+                }
+                if ($ref !== '' && ($err = AuChecker::checkCoreRef($ref)) !== '') {
+                    $errors[] = $txt['ERR_CORE_REF'] . ' ' . sprintf($txt['ERR_CORE_REF_MISSING'], $ref, $err);
+                    break;
+                }
+                AuDb::setMeta('core_ref', $ref);
+                foreach ($checker->run(false) as $l) {
+                    $errors[] = $l;
+                }
+                $messages[] = sprintf($txt[$ref === '' ? 'MSG_CORE_REF_AUTO' : 'MSG_CORE_REF'], AuChecker::coreRef());
+                break;
+
             case 'restore':
                 if ((int) AuDb::meta('updating', 0) > time() - 600) {
                     $errors[] = $txt['ERR_BUSY'];
@@ -461,6 +478,35 @@ foreach ($installed as $dir => $mod):
                 <input type="url" name="url" id="au-src-url" class="au-input-url au-input-url" maxlength="500" inputmode="url"
                        placeholder="https://…" value="<?= au_h($srcVal) ?>" aria-describedby="au-src-hint">
                 <div class="cp-setting-hint" id="au-src-hint"><?= au_h($txt['HINT_URL']) ?></div>
+            </div>
+        </div>
+    </div>
+    <div class="cp-card-foot">
+        <button type="submit" class="button ico-save pos-right"><i class="fa fa-floppy-o" aria-hidden="true"></i> <?= au_h($txt['BTN_SAVE']) ?></button>
+    </div>
+</div>
+</form>
+<?php endif ?>
+
+<?php if ($isAdmin):
+    $refSet  = (string) AuDb::meta('core_ref', '');
+    $refAuto = AuChecker::coreRefAuto();
+    $refConf = (defined('ADDON_UPDATER_CORE_REF') && ADDON_UPDATER_CORE_REF !== '') ? (string) ADDON_UPDATER_CORE_REF : '';
+?>
+<form method="post" data-busy="<?= au_h($txt['BUSY_CORE_REF']) ?>" action="<?= au_h($toolUrl) ?>" id="au-settings"><?= $ftan ?>
+<input type="hidden" name="action" value="save_core_ref">
+<div class="cp-card">
+    <div class="cp-card-head"><h2 class="au-card-title"><i class="fa fa-cog" aria-hidden="true"></i> <?= au_h($txt['CARD_SETTINGS']) ?></h2></div>
+    <div class="cp-card-body">
+        <div class="cp-setting-row">
+            <div class="cp-setting-name"><label for="au-core-ref"><?= au_h($txt['LBL_CORE_REF']) ?></label></div>
+            <div class="cp-setting-value">
+                <input type="text" name="core_ref" id="au-core-ref" class="au-input-url au-input-url" maxlength="100"
+                       autocomplete="off" spellcheck="false" placeholder="<?= au_h($refConf !== '' ? $refConf : $refAuto) ?>"
+                       value="<?= au_h($refSet) ?>" aria-describedby="au-core-ref-hint">
+                <div class="cp-setting-hint" id="au-core-ref-hint"><?= au_h(sprintf($txt['HINT_CORE_REF'], $refAuto)) ?>
+                    <?= au_h(sprintf($txt['HINT_CORE_REF_NOW'], AuChecker::coreRef())) ?><?php if ($refConf !== '' && $refSet === ''): ?>
+                    <?= au_h(sprintf($txt['HINT_CORE_REF_CONF'], $refConf)) ?><?php endif ?></div>
             </div>
         </div>
     </div>
