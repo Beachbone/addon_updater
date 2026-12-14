@@ -31,12 +31,12 @@ check (`tool.php`, `no_page`, own session token).
 
 ## Install
 
-Pack the **contents** of the folder `addon_updater/` into a ZIP (files at the
-top level of the archive, no enclosing folder) and install it under
-Add-ons » Modules.
+Download `addon_updater-<version>.zip` from the
+[latest release](https://github.com/Beachbone/addon_updater/releases/latest) and
+install it under *Add-ons → Modules*.
 
-    cd addon_updater && zip -r ../addon_updater.zip .
-
+Building the ZIP yourself: pack the **contents** of the folder `addon_updater/`
+(files at the top level of the archive, no enclosing folder).
 No top-level folder on purpose: the WBCE 1.6 installer strips every
 `/<root folder>` from the target path, so a folder named like the module
 extracts straight into `modules/`.
@@ -66,13 +66,36 @@ confirmation listing the modules, then the same steps for each module in turn;
 `addon_updater` itself goes last. Results come back after a redirect (WBCE 1.7:
 core toast, WBCE 1.6: alert boxes); errors stay on the page.
 
+## Backups and restore
+
+Card *Backups* in the tool lists the saved module folders (version and date).
+*Restore* puts one back after a confirmation: the current state is backed up
+first, then the folders are swapped and the version in the database is set
+from the backup's `info.php`. `upgrade.php` does not run, so database changes
+of the newer version stay in place.
+
+Note: backups and restore exist since 0.4.3. Restoring the Addon Updater itself
+to an older version hides the card until it is updated again; the files stay.
+
 ## Backend layout
 
 Follows the design system "WBCE 1.7 Backend" (`cp-*` classes, colour tokens, no
 own colours). WBCE 1.6 lacks both, so `css/fallback16.css` brings the tokens and
 the needed `cp-*` rules, scoped to the module, and is only loaded there.
 
-## Not yet
+## While an action runs
 
-- restore a backup from the tool (by hand: unpack the ZIP into the module folder)
-- templates and languages
+Update, update all, restore, check and save show the core spinner
+(`cp-spinner`, on WBCE 1.6 a copy in `fallback16.css`) in the clicked button and
+a status line, and lock the other buttons until the page is back.
+
+## Not covered
+
+- **Templates**: not checked for now; the new AOR is expected to bring its own
+  source for templates.
+- **Languages**: the language files come with the WBCE core and are updated
+  with it.
+
+## License
+
+GNU GPL 2 or any later version, see [LICENSE](LICENSE).
