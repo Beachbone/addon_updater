@@ -8,15 +8,16 @@
  *
  * Runs on WBCE 1.6.x and 1.7.x without changes to the core.
  *
+ * @author  Jürgen Auerbach
  * @license GNU GPL2 (or any later version)
  */
 $module_directory   = 'addon_updater';
 $module_name        = 'Addon Updater';
 $module_function    = 'tool,initialize';
-$module_version     = '0.4.9';
+$module_version     = '0.4.10';
 $module_status      = 'beta';
 $module_platform    = '1.6.0';
-$module_author      = 'Beach';
+$module_author      = 'Jürgen Auerbach';
 $module_license     = 'GNU GPL2 (or any later version)';
 $module_description = 'Shows which installed modules have a newer version (core modules via GitHub, '
                     . 'others via the WBCE Add-On Repository or an address of your own) and '
@@ -25,6 +26,7 @@ $module_description = 'Shows which installed modules have a newer version (core 
 /**
  * Version history
  *
+ * 0.4.10 - author with full name
  * 0.4.9 - after an upload the module clears its files from opcache (no mixed old/new files)
  * 0.4.8 - core branch can be set in the tool (card Settings), no config.php needed
  * 0.4.6 - elFinder on WBCE 1.7: note instead of the update button (CodeVet blocks it)
