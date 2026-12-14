@@ -13,7 +13,7 @@
 $module_directory   = 'addon_updater';
 $module_name        = 'Addon Updater';
 $module_function    = 'tool,initialize';
-$module_version     = '0.4.8';
+$module_version     = '0.4.9';
 $module_status      = 'beta';
 $module_platform    = '1.6.0';
 $module_author      = 'Beach';
@@ -25,6 +25,7 @@ $module_description = 'Shows which installed modules have a newer version (core 
 /**
  * Version history
  *
+ * 0.4.9 - after an upload the module clears its files from opcache (no mixed old/new files)
  * 0.4.8 - core branch can be set in the tool (card Settings), no config.php needed
  * 0.4.6 - elFinder on WBCE 1.7: note instead of the update button (CodeVet blocks it)
  * 0.4.5 - updates, checks and restores show the core spinner and lock the other buttons
