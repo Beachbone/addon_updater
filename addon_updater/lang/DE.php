@@ -84,4 +84,5 @@ return array(
     'BUSY_SAVE'            => 'Adresse wird geprüft …',
     'BUSY_RESTORE'         => 'Sicherung wird zurückgespielt …',
     'BUSY_NOTE'            => 'Bitte die Seite nicht schließen.',
+    'UPD_CODEVET'          => 'kann aktuell nicht aktualisiert werden – die Sicherheitsprüfung des Kerns (CodeVet) blockiert das offizielle Update',
 );

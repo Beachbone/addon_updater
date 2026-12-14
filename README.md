@@ -96,6 +96,10 @@ a status line, and lock the other buttons until the page is back.
 - **Languages**: the language files come with the WBCE core and are updated
   with it.
 
+- **elFinder on WBCE 1.7**: no update button, only a note. The core security
+  scan (CodeVet) refuses the official update because of functions in the
+  bundled elFinder library.
+
 ## License
 
 GNU GPL 2 or any later version, see [LICENSE](LICENSE).

@@ -84,4 +84,5 @@ return array(
     'BUSY_SAVE'            => 'Checking the address …',
     'BUSY_RESTORE'         => 'Restoring the backup …',
     'BUSY_NOTE'            => 'Please keep this page open.',
+    'UPD_CODEVET'          => 'cannot be updated at the moment – the core security scan (CodeVet) blocks the official update',
 );

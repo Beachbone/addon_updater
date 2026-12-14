@@ -57,8 +57,18 @@ class AuUpdater
     }
 
     /** Can this row be updated from its source? '' = yes, else the reason (language key). */
+    /**
+     * Modules whose official update the core refuses on WBCE 1.7: CodeVet
+     * blocks functions in their bundled libraries (elFinder: base64_decode,
+     * exec, proc_open). No button, just a note, until the core allows it.
+     */
+    private static $codevetBlocked = array('elfinder');
+
     public static function blockedReason(array $row)
     {
+        if (self::isWbce17() && isset($row['directory']) && in_array($row['directory'], self::$codevetBlocked, true)) {
+            return 'UPD_CODEVET';
+        }
         if (empty($row['source']) || $row['source'] === 'none') {
             return 'UPD_NO_SOURCE';
         }
